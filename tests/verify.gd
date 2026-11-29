@@ -18,6 +18,11 @@ func run() -> void:
 		quit(1)
 		return
 	var data: Dictionary = result.data
+	for pair in [["move_up", KEY_W, KEY_UP], ["move_down", KEY_S, KEY_DOWN], ["move_left", KEY_A, KEY_LEFT], ["move_right", KEY_D, KEY_RIGHT], ["toggle_editor", KEY_F1, KEY_F1]]:
+		var codes := []
+		for event in InputMap.action_get_events(pair[0]):
+			codes.append(event.physical_keycode)
+		check(pair[1] in codes and pair[2] in codes, "input binding " + pair[0])
 	var decoded := MAP.decode(MAP.serialize(data))
 	check(decoded.has("data"), "serialized JSON parses")
 	check(MAP.serialize(decoded.get("data", {})) == MAP.serialize(data), "all fields round trip")
@@ -35,6 +40,14 @@ func run() -> void:
 	for s in data.spawners:
 		monster_count += int(s.maxCount)
 	check(world.entities.get_child_count() == data.props.size() + monster_count + 1, "entity count")
+	var props := 0
+	var monsters := 0
+	for node in world.entities.get_children():
+		if node is StaticBody2D:
+			props += 1
+		elif node != world.player:
+			monsters += 1
+	check(props == data.props.size() and monsters == monster_count, "separate prop and monster counts")
 	check(world.entities.y_sort_enabled, "shared Y sort")
 	check(world.player.get_node("Visuals/AnimationPlayer").has_animation("walk"), "walk animation")
 	var start: Vector2 = world.player.position
@@ -47,6 +60,15 @@ func run() -> void:
 	for i in 20:
 		await physics_frame
 	check(world.player.velocity.length() < 0.1, "deceleration")
+	world.player.position = Vector2(580, 570)
+	Input.action_press("move_down")
+	for i in 30:
+		await physics_frame
+	Input.action_release("move_down")
+	check(world.player.position.y < 607.0, "fence footprint blocks movement")
+	for node in world.entities.get_children():
+		if node.get_script() == load("res://scripts/monster.gd"):
+			check(node.position.distance_to(node.home) <= node.radius + 0.1, "monster within patrol radius")
 	var spawner = world.get_node("Spawners").get_child(0)
 	spawner.monsters[0].defeat()
 	await physics_frame

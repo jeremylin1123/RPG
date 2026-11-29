@@ -1,6 +1,6 @@
 config_version=5
 [application]
-config/name="Meadow ? 2.5D RPG"
+config/name="Meadow 2.5D RPG"
 run/main_scene="res://scenes/World.tscn"
 config/features=PackedStringArray("4.3", "GL Compatibility")
 [display]
@@ -17,11 +17,11 @@ environment/defaults/default_clear_color=Color(0.065, 0.12, 0.13, 1)
 [input]
 move_left={
 "deadzone": 0.2,
-"events": [Object(InputEventKey,"physical_keycode":65), Object(InputEventKey,"physical_keycode":4194321)]
+"events": [Object(InputEventKey,"physical_keycode":65), Object(InputEventKey,"physical_keycode":4194319)]
 }
 move_right={
 "deadzone": 0.2,
-"events": [Object(InputEventKey,"physical_keycode":68), Object(InputEventKey,"physical_keycode":4194323)]
+"events": [Object(InputEventKey,"physical_keycode":68), Object(InputEventKey,"physical_keycode":4194321)]
 }
 move_up={
 "deadzone": 0.2,
