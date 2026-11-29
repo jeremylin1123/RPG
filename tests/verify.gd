@@ -26,14 +26,22 @@ func run() -> void:
 	var decoded := MAP.decode(MAP.serialize(data))
 	check(decoded.has("data"), "serialized JSON parses")
 	check(MAP.serialize(decoded.get("data", {})) == MAP.serialize(data), "all fields round trip")
+	# Backward compatibility: legacy v1 map without decals, cliffs, or ground.tiles
+	var legacy := '{"version":1,"ground":{"width":15,"height":9,"tileSize":128,"defaultTile":0},"playerSpawn":{"x":720,"y":570},"props":[{"id":"p0","type":"tree","x":256,"y":300}],"spawners":[],"collisions":[]}'
+	check(MAP.decode(legacy).has("data"), "legacy map backward compatible")
 	check(MAP.decode('{"ground":true}').has("error"), "malformed map rejected")
 	var invalid := data.duplicate(true)
 	invalid.spawners[0].maxCount = -1
 	check(not MAP.validate(invalid).is_empty(), "invalid spawner rejected")
+
 	var world = load("res://scenes/World.tscn").instantiate()
 	root.add_child(world)
 	await physics_frame
 	check(world.ground.get_used_cells().size() == int(data.ground.width * data.ground.height), "ground count")
+	check(world.decals_layer.get_child_count() == data.get("decals", []).size(), "decal count")
+	check(world.cliff_layer.get_used_cells().size() == data.get("cliffs", []).size(), "cliff count")
+	check(world.shadows_layer.get_child_count() == data.props.size(), "separate non-Y-sorted prop shadow count")
+	check(world.ground.z_index < world.decals_layer.z_index and world.decals_layer.z_index < world.cliff_layer.z_index and world.cliff_layer.z_index < world.shadows_layer.z_index and world.shadows_layer.z_index < world.entities.z_index, "layer z-order")
 	check(world.get_node("Spawners").get_child_count() == data.spawners.size(), "spawner count")
 	check(world.get_node("Collisions").get_child_count() == data.collisions.size(), "collision count")
 	var monster_count := 0
@@ -42,14 +50,19 @@ func run() -> void:
 	check(world.entities.get_child_count() == data.props.size() + monster_count + 1, "entity count")
 	var props := 0
 	var monsters := 0
+	var decorative_no_collision := 0
 	for node in world.entities.get_children():
 		if node is StaticBody2D:
 			props += 1
+			if node.collision_layer == 0 and node.get_node("CollisionShape2D").disabled:
+				decorative_no_collision += 1
 		elif node != world.player:
 			monsters += 1
 	check(props == data.props.size() and monsters == monster_count, "separate prop and monster counts")
+	check(decorative_no_collision > 0, "decorative flowers/mushrooms have no collision")
 	check(world.entities.y_sort_enabled, "shared Y sort")
 	check(world.player.get_node("Visuals/AnimationPlayer").has_animation("walk"), "walk animation")
+
 	var start: Vector2 = world.player.position
 	Input.action_press("move_left")
 	for i in 12:
@@ -81,26 +94,48 @@ func run() -> void:
 	world.rebuild(data)
 	await physics_frame
 	check(world.get_node("Bounds").get_child_count() == 4, "rebuild does not duplicate boundaries")
+
 	if is_instance_valid(world.editor_module):
 		var editor = world.editor_module
 		editor.toggle()
 		check(world.editing, "F1 module opens")
+		# Place and erase tree prop (tool 0)
 		editor.tools.selected = 0
 		editor.place_at(Vector2(800, 300))
 		check(world.map_data.props.size() == data.props.size() + 1, "editor placement")
 		editor.erase_at(Vector2(768, 256))
 		check(world.map_data.props.size() == data.props.size(), "editor eraser")
+		# Place and erase new decorative prop (flower, tool 7)
+		editor.tools.selected = 7
+		editor.place_at(Vector2(900, 400))
+		check(world.map_data.props.size() == data.props.size() + 1, "editor new prop placement")
+		editor.erase_at(Vector2(896, 384))
+		check(world.map_data.props.size() == data.props.size(), "editor new prop eraser")
+		# Place and erase dirt decal (tool 10: dirt_patch_small)
+		var base_decals: int = data.get("decals", []).size()
+		editor.tools.selected = 10
+		editor.place_at(Vector2(1024, 384))
+		check(world.map_data.decals.size() == base_decals + 1, "editor decal placement")
+		editor.erase_at(Vector2(1024, 384))
+		check(world.map_data.decals.size() == base_decals, "editor decal eraser")
+		# Place and erase cliff tile (tool 14: cliff_mid) in an empty cell
+		var base_cliffs: int = data.get("cliffs", []).size()
+		editor.tools.selected = 14
+		editor.place_at(Vector2(128 * 6 + 32, 32))
+		check(world.map_data.cliffs.size() == base_cliffs + 1, "editor cliff placement")
+		editor.erase_at(Vector2(128 * 6 + 32, 32))
+		check(world.map_data.cliffs.size() == base_cliffs, "editor cliff eraser")
+
 		editor.dialog.file_mode = FileDialog.FILE_MODE_SAVE_FILE
 		editor.file_selected("user://verification-map.json")
 		check(MAP.read("user://verification-map.json").has("data"), "editor file export")
-		editor.file_selected("user://verification-map.json")
 		editor.dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE
 		editor.file_selected("user://verification-map.json")
 		check(world.map_data.props.size() == data.props.size(), "editor file load")
 		editor.toggle()
 	else:
 		check(not world.editor_allowed(), "editor gate closed")
-	print("VERIFY props=%d spawners=%d monsters=%d collisions=%d round_trip=OK failures=%d" % [data.props.size(), data.spawners.size(), monster_count, data.collisions.size(), failures])
+	print("VERIFY props=%d decals=%d cliffs=%d spawners=%d monsters=%d collisions=%d round_trip=OK failures=%d" % [data.props.size(), data.get("decals", []).size(), data.get("cliffs", []).size(), data.spawners.size(), monster_count, data.collisions.size(), failures])
 	world.queue_free()
 	await process_frame
 	quit(0 if failures == 0 else 1)

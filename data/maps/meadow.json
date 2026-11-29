@@ -1,108 +1,177 @@
 {
-  "version": 1,
-  "ground": {
-    "width": 15,
-    "height": 9,
-    "tileSize": 128,
-    "defaultTile": 0
-  },
-  "playerSpawn": {
-    "x": 720,
-    "y": 570
-  },
-  "props": [
-    {
-      "id": "prop_0",
-      "type": "tree",
-      "x": 256,
-      "y": 300
-    },
-    {
-      "id": "prop_1",
-      "type": "tree",
-      "x": 480,
-      "y": 340
-    },
-    {
-      "id": "prop_2",
-      "type": "tree",
-      "x": 900,
-      "y": 290
-    },
-    {
-      "id": "prop_3",
-      "type": "tree",
-      "x": 1350,
-      "y": 280
-    },
-    {
-      "id": "prop_4",
-      "type": "tree",
-      "x": 260,
-      "y": 920
-    },
-    {
-      "id": "prop_5",
-      "type": "tree",
-      "x": 1280,
-      "y": 930
-    },
-    {
-      "id": "prop_6",
-      "type": "fence",
-      "x": 520,
-      "y": 630
-    },
-    {
-      "id": "prop_7",
-      "type": "fence",
-      "x": 648,
-      "y": 630
-    },
-    {
-      "id": "prop_8",
-      "type": "rock",
-      "x": 980,
-      "y": 800
-    },
-    {
-      "id": "prop_9",
-      "type": "rock",
-      "x": 380,
-      "y": 430
-    }
-  ],
-  "spawners": [
-    {
-      "id": "slime_camp",
-      "monsterType": "slime",
-      "x": 1120,
-      "y": 570,
-      "maxCount": 3,
-      "respawnSec": 5,
-      "patrolRadius": 200
-    }
-  ],
-  "collisions": [
-    {
-      "id": "blocked_1",
-      "type": "cell",
-      "x": 2,
-      "y": 5
-    },
-    {
-      "id": "blocked_2",
-      "type": "cell",
-      "x": 2,
-      "y": 6
-    },
-    {
-      "id": "pond",
-      "type": "rect",
-      "x": 480,
-      "y": 760,
-      "width": 320,
-      "height": 130
-    }
-  ]
+	"version": 1,
+	"ground": {
+		"width": 15,
+		"height": 9,
+		"tileSize": 128,
+		"defaultTile": 0,
+		"tiles": [
+			{"x": 5, "y": 3, "tile": 3},
+			{"x": 6, "y": 3, "tile": 3},
+			{"x": 7, "y": 3, "tile": 0},
+			{"x": 8, "y": 3, "tile": 1},
+			{"x": 9, "y": 3, "tile": 2},
+			{"x": 10, "y": 3, "tile": 0},
+			{"x": 6, "y": 4, "tile": 3},
+			{"x": 7, "y": 4, "tile": 0},
+			{"x": 8, "y": 4, "tile": 2},
+			{"x": 9, "y": 4, "tile": 2},
+			{"x": 10, "y": 4, "tile": 1},
+			{"x": 11, "y": 4, "tile": 0},
+			{"x": 9, "y": 6, "tile": 2},
+			{"x": 11, "y": 6, "tile": 1},
+			{"x": 12, "y": 6, "tile": 2},
+			{"x": 10, "y": 7, "tile": 3},
+			{"x": 11, "y": 7, "tile": 2}
+		]
+	},
+	"playerSpawn": {
+		"x": 760,
+		"y": 520
+	},
+	"decals": [
+		{
+			"id": "decal_clearing_main",
+			"type": "dirt_patch_large",
+			"x": 558,
+			"y": 396,
+			"rotation": -3,
+			"scale": 1.14
+		},
+		{
+			"id": "decal_road_1",
+			"type": "dirt_path_curve",
+			"x": 195,
+			"y": 1020,
+			"rotation": -18,
+			"scale": 1.08
+		},
+		{
+			"id": "decal_road_2",
+			"type": "dirt_path_straight",
+			"x": 465,
+			"y": 938,
+			"rotation": -18,
+			"scale": 1.06
+		},
+		{
+			"id": "decal_road_3",
+			"type": "dirt_path_curve",
+			"x": 745,
+			"y": 848,
+			"rotation": -21,
+			"scale": 1.08
+		},
+		{
+			"id": "decal_road_4",
+			"type": "dirt_path_straight",
+			"x": 1018,
+			"y": 748,
+			"rotation": -21,
+			"scale": 1.06
+		},
+		{
+			"id": "decal_road_5",
+			"type": "dirt_path_curve",
+			"x": 1285,
+			"y": 658,
+			"rotation": -18,
+			"scale": 1.08
+		},
+		{
+			"id": "decal_road_6",
+			"type": "dirt_path_straight",
+			"x": 1548,
+			"y": 566,
+			"rotation": -20,
+			"scale": 1.08
+		},
+		{
+			"id": "decal_road_7",
+			"type": "dirt_path_straight",
+			"x": 1804,
+			"y": 484,
+			"rotation": -16,
+			"scale": 1.06
+		}
+	],
+	"cliffs": [
+		{"id": "cliff_ur_0", "type": "cliff_left", "x": 7, "y": 1},
+		{"id": "cliff_ur_1", "type": "cliff_mid", "x": 8, "y": 1},
+		{"id": "cliff_ur_2", "type": "cliff_mid", "x": 9, "y": 1},
+		{"id": "cliff_ur_3", "type": "cliff_right", "x": 10, "y": 1},
+		{"id": "cliff_ll_0", "type": "cliff_left", "x": 2, "y": 5},
+		{"id": "cliff_ll_1", "type": "cliff_mid", "x": 3, "y": 5},
+		{"id": "cliff_ll_2", "type": "cliff_mid", "x": 4, "y": 5},
+		{"id": "cliff_ll_3", "type": "cliff_right", "x": 5, "y": 5}
+	],
+	"props": [
+		{"id": "tree_ul_0", "type": "tree_b", "x": 52, "y": 292},
+		{"id": "tree_ul_1", "type": "tree", "x": 218, "y": 356},
+		{"id": "tree_ul_2", "type": "tree_b", "x": 438, "y": 248},
+		{"id": "tree_ul_3", "type": "tree", "x": 602, "y": 224},
+		{"id": "rock_ul_0", "type": "rock_b", "x": 84, "y": 362},
+		{"id": "flower_ul_0", "type": "flower", "x": 148, "y": 338},
+		{"id": "flower_ul_1", "type": "flower", "x": 308, "y": 332},
+		{"id": "mush_ul_0", "type": "mushroom", "x": 192, "y": 418},
+		{"id": "mush_ul_1", "type": "mushroom", "x": 516, "y": 248},
+		{"id": "tree_ur_0", "type": "tree_b", "x": 1536, "y": 338},
+		{"id": "tree_ur_1", "type": "tree", "x": 1686, "y": 412},
+		{"id": "tree_ur_2", "type": "tree_b", "x": 1842, "y": 344},
+		{"id": "rock_ur_0", "type": "rock", "x": 1392, "y": 342},
+		{"id": "flower_ur_0", "type": "flower", "x": 1482, "y": 405},
+		{"id": "mush_ur_0", "type": "mushroom", "x": 1640, "y": 468},
+		{"id": "fence_ur_0", "type": "fence", "x": 1790, "y": 448},
+		{"id": "fence_ur_1", "type": "fence", "x": 1918, "y": 448},
+		{"id": "fence_ll_0", "type": "fence", "x": 392, "y": 630},
+		{"id": "fence_ll_1", "type": "fence", "x": 520, "y": 630},
+		{"id": "fence_ll_2", "type": "fence_end", "x": 648, "y": 630},
+		{"id": "tree_ll_0", "type": "tree", "x": 112, "y": 868},
+		{"id": "rock_ll_0", "type": "rock", "x": 248, "y": 844},
+		{"id": "flower_ll_0", "type": "flower", "x": 342, "y": 826},
+		{"id": "mush_ll_0", "type": "mushroom", "x": 202, "y": 904},
+		{"id": "bush_bot_0", "type": "bush", "x": 472, "y": 1022},
+		{"id": "bush_bot_1", "type": "bush", "x": 706, "y": 1030},
+		{"id": "fence_bot_0", "type": "fence", "x": 874, "y": 1036},
+		{"id": "fence_bot_1", "type": "fence_end", "x": 1002, "y": 1036},
+		{"id": "flower_bot_0", "type": "flower", "x": 946, "y": 972},
+		{"id": "rock_lr_0", "type": "rock", "x": 1546, "y": 964},
+		{"id": "flower_lr_0", "type": "flower", "x": 1406, "y": 982},
+		{"id": "mush_lr_0", "type": "mushroom", "x": 1472, "y": 1024},
+		{"id": "tree_lr_0", "type": "tree_b", "x": 1838, "y": 876},
+		{"id": "bush_lr_0", "type": "bush", "x": 1756, "y": 1038}
+	],
+	"spawners": [
+		{
+			"id": "slime_camp",
+			"monsterType": "slime",
+			"x": 1140,
+			"y": 516,
+			"maxCount": 3,
+			"respawnSec": 5,
+			"patrolRadius": 185
+		}
+	],
+	"collisions": [
+		{
+			"id": "forest_nw_0",
+			"type": "cell",
+			"x": 0,
+			"y": 0
+		},
+		{
+			"id": "forest_nw_1",
+			"type": "cell",
+			"x": 1,
+			"y": 0
+		},
+		{
+			"id": "plateau_north",
+			"type": "rect",
+			"x": 920,
+			"y": 0,
+			"width": 460,
+			"height": 128
+		}
+	]
 }
