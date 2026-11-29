@@ -1,0 +1,108 @@
+{
+  "version": 1,
+  "ground": {
+    "width": 15,
+    "height": 9,
+    "tileSize": 128,
+    "defaultTile": 0
+  },
+  "playerSpawn": {
+    "x": 720,
+    "y": 570
+  },
+  "props": [
+    {
+      "id": "prop_0",
+      "type": "tree",
+      "x": 256,
+      "y": 300
+    },
+    {
+      "id": "prop_1",
+      "type": "tree",
+      "x": 480,
+      "y": 340
+    },
+    {
+      "id": "prop_2",
+      "type": "tree",
+      "x": 900,
+      "y": 290
+    },
+    {
+      "id": "prop_3",
+      "type": "tree",
+      "x": 1350,
+      "y": 280
+    },
+    {
+      "id": "prop_4",
+      "type": "tree",
+      "x": 260,
+      "y": 920
+    },
+    {
+      "id": "prop_5",
+      "type": "tree",
+      "x": 1280,
+      "y": 930
+    },
+    {
+      "id": "prop_6",
+      "type": "fence",
+      "x": 520,
+      "y": 630
+    },
+    {
+      "id": "prop_7",
+      "type": "fence",
+      "x": 648,
+      "y": 630
+    },
+    {
+      "id": "prop_8",
+      "type": "rock",
+      "x": 980,
+      "y": 800
+    },
+    {
+      "id": "prop_9",
+      "type": "rock",
+      "x": 380,
+      "y": 430
+    }
+  ],
+  "spawners": [
+    {
+      "id": "slime_camp",
+      "monsterType": "slime",
+      "x": 1120,
+      "y": 570,
+      "maxCount": 3,
+      "respawnSec": 5,
+      "patrolRadius": 200
+    }
+  ],
+  "collisions": [
+    {
+      "id": "blocked_1",
+      "type": "cell",
+      "x": 2,
+      "y": 5
+    },
+    {
+      "id": "blocked_2",
+      "type": "cell",
+      "x": 2,
+      "y": 6
+    },
+    {
+      "id": "pond",
+      "type": "rect",
+      "x": 480,
+      "y": 760,
+      "width": 320,
+      "height": 130
+    }
+  ]
+}
