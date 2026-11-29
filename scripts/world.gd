@@ -74,6 +74,10 @@ func rebuild(data: Dictionary) -> void:
 		add_block(rect)
 	# Invisible map perimeter, separate from authored collision count.
 	var extent := Vector2(data.ground.width, data.ground.height) * 128.0
+	$Camera2D.limit_left = 0
+	$Camera2D.limit_top = 0
+	$Camera2D.limit_right = int(extent.x)
+	$Camera2D.limit_bottom = int(extent.y)
 	for rect in [Rect2(-32, -32, extent.x + 64, 32), Rect2(-32, extent.y, extent.x + 64, 32), Rect2(-32, 0, 32, extent.y), Rect2(extent.x, 0, 32, extent.y)]:
 		add_block(rect, $Bounds)
 	player.position = Vector2(data.playerSpawn.x, data.playerSpawn.y)
@@ -83,6 +87,9 @@ func rebuild(data: Dictionary) -> void:
 		$Spawners.add_child(spawner)
 		spawner.configure(item, entities)
 	set_editing(editing)
+
+func _process(_delta: float) -> void:
+	$Camera2D.position = player.position
 
 func add_block(rect: Rect2, container: Node = null) -> void:
 	if container == null:
