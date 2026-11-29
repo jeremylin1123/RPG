@@ -1,0 +1,35 @@
+# Godot 4+ imported resource cache (do not commit)
+.godot/
+
+# Android build folder if generated
+/android/
+
+# Export / release builds
+/export/
+/exports/
+/builds/
+/build/
+*.pck
+*.apk
+*.aab
+*.ipa
+*.app
+*.dmg
+*.zip
+
+# Local export credentials
+export_credentials.cfg
+
+# OS / editor junk
+Thumbs.db
+Desktop.ini
+.DS_Store
+*~
+*.swp
+
+# Do not ignore Godot 4 `*.import` sidecar files next to assets; those should be committed.
+# Secrets must never be committed
+*.env
+*.pem
+*secret*
+*credentials*
