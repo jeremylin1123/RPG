@@ -24,7 +24,7 @@ func spawn_one() -> void:
 	monsters.append(monster)
 
 func _physics_process(delta: float) -> void:
-	monsters = monsters.filter(func(m): return is_instance_valid(m) and not m.is_queued_for_deletion())
+	monsters = monsters.filter(func(m): return is_instance_valid(m) and not m.is_queued_for_deletion() and not m.dead)
 	for monster in monsters:
 		monster.frozen = frozen
 	if frozen:

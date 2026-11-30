@@ -12,6 +12,7 @@ try {
     Invoke-Checked @('--headless', '--path', $projectRoot, '--quit')
     Invoke-Checked @('--headless', '--path', $projectRoot, '--script', 'res://tests/verify.gd')
     Invoke-Checked @('--headless', '--path', $projectRoot, '--script', 'res://tests/verify_slime_attack.gd')
+    Invoke-Checked @('--headless', '--path', $projectRoot, '--script', 'res://tests/verify_combat.gd')
     $env:ENABLE_LEVEL_EDITOR = 'true'
     Invoke-Checked @('--headless', '--path', $projectRoot, '--script', 'res://tests/verify.gd')
 } finally {

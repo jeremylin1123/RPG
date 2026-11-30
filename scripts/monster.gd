@@ -20,6 +20,17 @@ const ATTACK_RANGE := 108.0
 const LUNGE_SPEED := 470.0
 const ATTACK_COOLDOWN := 1.3
 
+@export var max_health := 3
+@export var hit_stun_duration := 0.25
+@export var death_fade_duration := 0.55
+var health := 3
+var hurt := false
+var hurt_remaining := 0.0
+var hit_protection := 0.0
+var dead := false
+var death_finished := false
+var fade_elapsed := 0.0
+
 static var next_color := 0
 
 var home := Vector2.ZERO
@@ -35,12 +46,14 @@ var attack_blocked := false
 var attack_cooldown := 0.0
 @onready var sprite: AnimatedSprite2D = $Visuals/AnimatedSprite2D
 @onready var player: CharacterBody2D = get_tree().get_first_node_in_group("player")
+@onready var visuals: Node2D = $Visuals
 
 func _ready() -> void:
+	health = max_health
 	sprite.sprite_frames = COLORS[next_color]
 	next_color = (next_color + 1) % COLORS.size()
 	rest = randf() * 1.2
-	sprite.animation_finished.connect(finish_attack)
+	sprite.animation_finished.connect(animation_finished)
 	play("idle")
 	sprite.frame = randi() % 8
 
@@ -49,9 +62,36 @@ func _physics_process(delta: float) -> void:
 		if attacking:
 			finish_attack()
 		velocity = Vector2.ZERO
-		play("idle")
+		if dead or hurt:
+			sprite.pause()
+		else:
+			play("idle")
 		return
+	if dead:
+		if death_finished:
+			fade_elapsed += delta
+			visuals.modulate.a = maxf(0.0, 1.0 - fade_elapsed / death_fade_duration)
+			if fade_elapsed >= death_fade_duration:
+				queue_free()
+		else:
+			play("death")
+		return
+	hit_protection = maxf(0.0, hit_protection - delta)
+	sprite.material.set_shader_parameter("flash", maxf(0.0, hit_protection / 0.16))
 	attack_cooldown = maxf(0.0, attack_cooldown - delta)
+	if hurt:
+		hurt_remaining = maxf(0.0, hurt_remaining - delta)
+		velocity = velocity.move_toward(Vector2.ZERO, 1000.0 * delta)
+		var motion := velocity * delta
+		if (position + motion).distance_to(home) <= radius:
+			move_and_collide(motion)
+		play("hit")
+		if hurt_remaining <= 0.0:
+			hurt = false
+			velocity = Vector2.ZERO
+			rest = 0.2
+			play("idle")
+		return
 	if attacking:
 		update_attack(delta)
 		return
@@ -90,9 +130,11 @@ func _physics_process(delta: float) -> void:
 		position = home + (position - home).limit_length(radius)
 
 func can_notice_player() -> bool:
-	return is_instance_valid(player) and player.controls_enabled and position.distance_to(player.position) <= NOTICE_RANGE and player.position.distance_to(home) <= radius
+	return is_instance_valid(player) and player.controls_enabled and not player.dead and position.distance_to(player.position) <= NOTICE_RANGE and player.position.distance_to(home) <= radius
 
 func start_attack() -> void:
+	if dead or hurt or frozen or not can_notice_player():
+		return
 	# Commit to this direction during anticipation, so stepping aside works.
 	attack_direction = position.direction_to(player.position)
 	if attack_direction == Vector2.ZERO:
@@ -133,9 +175,39 @@ func finish_attack() -> void:
 	rethink = 0.0
 	play("idle")
 
+func animation_finished() -> void:
+	if dead:
+		death_finished = true
+	elif attacking:
+		finish_attack()
+
+func receive_hit(direction: Vector2, damage: int = 1) -> bool:
+	if dead or frozen or hit_protection > 0.0 or damage <= 0:
+		return false
+	health = maxi(0, health - damage)
+	attacking = false
+	attack_blocked = true
+	attack_cooldown = ATTACK_COOLDOWN
+	if health == 0:
+		defeat()
+		return true
+	hurt = true
+	hurt_remaining = hit_stun_duration
+	hit_protection = 0.16
+	velocity = direction.normalized() * 160.0
+	play("hit")
+	sprite.speed_scale = 0.25 / maxf(hit_stun_duration, 0.01)
+	return true
+
 func play(clip: String) -> void:
 	var name_ := clip + "_" + facing
 	if sprite.animation == name_ and sprite.is_playing():
+		return
+	sprite.speed_scale = 1.0 if clip != "hit" else 0.25 / maxf(hit_stun_duration, 0.01)
+	if sprite.animation == name_:
+		# Resume a paused hit/death clip without resetting its progress.
+		if frozen or dead or hurt:
+			sprite.play()
 		return
 	# Keep the hop phase when only the facing changes.
 	var keep_phase := str(sprite.animation).begins_with(clip + "_")
@@ -148,4 +220,17 @@ func play(clip: String) -> void:
 		sprite.set_frame_and_progress(0, 0.0)
 
 func defeat() -> void:
-	queue_free()
+	if dead:
+		return
+	health = 0
+	dead = true
+	hurt = false
+	attacking = false
+	velocity = Vector2.ZERO
+	sprite.material.set_shader_parameter("flash", 0.0)
+	# Remove the corpse from combat immediately; leave its visual to finish.
+	remove_from_group("monsters")
+	collision_layer = 0
+	collision_mask = 0
+	$CollisionShape2D.set_deferred("disabled", true)
+	play("death")

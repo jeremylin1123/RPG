@@ -285,6 +285,7 @@ func rebuild(data: Dictionary) -> void:
 		$Spawners.add_child(spawner)
 		spawner.configure(item, entities)
 	set_editing(editing)
+	player.reset_combat()
 
 func _process(_delta: float) -> void:
 	$Camera2D.position = player.position
@@ -306,3 +307,13 @@ func set_editing(active: bool) -> void:
 	player.controls_enabled = not active
 	for node in $Spawners.get_children():
 		node.frozen = active
+	# Corpses have already left the spawner's live population.
+	for node in entities.get_children():
+		if node.get_script() == load("res://scripts/monster.gd"):
+			node.frozen = active
+
+func retry_combat() -> void:
+	if editing or not player.dead or not player.death_finished:
+		return
+	# Retain the player's trial settings, including the stun slider value.
+	rebuild(map_data)
