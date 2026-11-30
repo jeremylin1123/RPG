@@ -1,0 +1,69 @@
+{
+  "animations": {
+    "attack": {
+      "cell": [
+        256.0,
+        288.0
+      ],
+      "fps": 14.0,
+      "frames": 6.0,
+      "loop": false,
+      "rgba_sha256": "77fd2677f74082c220f76ac5cd385cddcd2c953a7151ca20704d93bf20f88ec2",
+      "source_file_sha256": "52a55ae7b535d3a84a4b22852474c5ed630ecdfd42abacaba4345f7b6d3edc37",
+      "texture": "res://assets/traveler/traveler_attack.png"
+    },
+    "death": {
+      "cell": [
+        320.0,
+        320.0
+      ],
+      "fps": 10.0,
+      "frames": 8.0,
+      "loop": false,
+      "rgba_sha256": "3be73466bfe40bfbfc23bed0efff2a42b9e4e2b1caa85a695650a83e4ba57911",
+      "source_file_sha256": "63c993a30df7c4b079ac03dbb6e6d62ee54327f34db216450fee25fcc8a23300",
+      "texture": "res://assets/traveler/traveler_death.png"
+    },
+    "idle": {
+      "cell": [
+        256.0,
+        288.0
+      ],
+      "fps": 7.0,
+      "frames": 8.0,
+      "loop": true,
+      "rgba_sha256": "667d928e9fa49b1809a8f9338f9eeef667a933e09f1cd5884bb17c4e12cf3be4",
+      "source_file_sha256": "ce7fe6060c7584aa0dd05a69bd546cbd83d4564b5b5ede311c91396236d1ea4b",
+      "texture": "res://assets/traveler/traveler_idle.png"
+    },
+    "walk": {
+      "cell": [
+        256.0,
+        288.0
+      ],
+      "fps": 15.0,
+      "frames": 8.0,
+      "loop": true,
+      "rgba_sha256": "fa7783d353463b658f0e8c7e8a16699e6d5799b6463877de67b6664a849dcded",
+      "source_file_sha256": "029d97e2a20ba1a3c63df900f4147e4efb9f408ca8db55b80b9815f6cdbd5a5c",
+      "texture": "res://assets/traveler/traveler_walk.png"
+    }
+  },
+  "approved_video": {
+    "file": "traveler-v2-map-walk.mp4",
+    "sha256": "8d7caf8371ed0c2d08e1f5408375d37a0accbec3120e0a79efec6307c3d188d0"
+  },
+  "facings": [
+    "s",
+    "se",
+    "e",
+    "ne",
+    "n",
+    "nw",
+    "w",
+    "sw"
+  ],
+  "id": "traveler_v2",
+  "pipeline": "3d_rig_prerendered_2d_atlas",
+  "sprite_frames": "res://assets/traveler/traveler_frames.tres"
+}

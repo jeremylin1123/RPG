@@ -45,6 +45,15 @@ func run() -> void:
 	var world = load("res://scenes/World.tscn").instantiate()
 	root.add_child(world)
 	await physics_frame
+	for error in preload("res://scripts/character_version.gd").verify(world.player.sprite, true):
+		check(false, error)
+	# A wrong crop must be rejected even when it references the correct PNG.
+	var approved_frame: AtlasTexture = world.player.sprite.sprite_frames.get_frame_texture("walk_s", 0)
+	var wrong_frame: AtlasTexture = approved_frame.duplicate()
+	wrong_frame.region.position.x += 1
+	world.player.sprite.sprite_frames.set_frame("walk_s", 0, wrong_frame)
+	check(preload("res://scripts/character_version.gd").verify(world.player.sprite).has("Approved frame registration changed: walk_s"), "character baseline rejects wrong frame registration")
+	world.player.sprite.sprite_frames.set_frame("walk_s", 0, approved_frame)
 	check(world.ground.get_used_cells().size() == int(data.ground.width * data.ground.height), "ground count")
 	check(world.decals_layer.get_child_count() == data.get("decals", []).size(), "decal count")
 	check(world.cliff_layer.get_used_cells().size() == data.get("cliffs", []).size(), "cliff count")

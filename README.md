@@ -4,6 +4,11 @@
 
 ## Run
 
+目前唯一認可的實機主角是 **traveler v2**：3D 骨架預渲染成八方向 2D 圖集。
+版本與貼圖指紋固定於 `data/character_version.json`，驗收會檢查實際載入的圖集。
+其他 `rpg/paperdoll*` 分支是不同的舊原型，其髮型／弓箭手／持杖套裝尚未移植到 v2，
+不可將該原型的影片當成本版實機。新增角色流程見 `docs/character-pipeline.md`。
+
 Godot：`C:/Tools/Godot/Godot_v4.7.2-stable_win64_console.exe`，GUI 版位於同資料夾。匯入根目錄 `project.godot`，按 F5 執行。或在專案目錄執行：
 
 ```powershell

@@ -13,6 +13,11 @@ func run() -> void:
 	var world = load("res://scenes/World.tscn").instantiate()
 	root.add_child(world)
 	await process_frame
+	var character_errors: PackedStringArray = load("res://scripts/character_version.gd").verify(world.player.sprite)
+	for error in character_errors:
+		push_error(error)
+		failures += 1
+	print("RELEASE_CHARACTER traveler_v2 verified=", character_errors.is_empty())
 	if is_instance_valid(world.editor_module):
 		failures += 1
 	var key := InputEventKey.new()
