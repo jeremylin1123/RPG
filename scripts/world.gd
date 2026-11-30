@@ -6,6 +6,19 @@ const SPAWNER = preload("res://scripts/spawner.gd")
 const BUILDING = preload("res://scripts/building.gd")
 const SHADOW_TEX = preload("res://assets/meadow/shadow_soft.png")
 
+const FENCE_SHADOW_H = preload("res://assets/shadow/fence_h.png")
+const FENCE_SHADOW_V = preload("res://assets/shadow/fence_v.png")
+const HANGING_SHADER = preload("res://shaders/hanging.gdshader")
+const PROP_EDGE_SHADER = preload("res://shaders/prop_edges.gdshader")
+const BUSH_FRINGE = preload("res://scripts/bush_fringe.gd")
+const APPLE_CLUSTERS := [
+	preload("res://assets/decor/apple/single_light.png"),
+	preload("res://assets/decor/apple/double_light.png"),
+	preload("res://assets/decor/apple/triple_light.png"),
+	preload("res://assets/decor/apple/single_shade.png"),
+	preload("res://assets/decor/apple/double_shade.png"),
+	preload("res://assets/decor/apple/triple_shade.png"),
+]
 const TERRAIN_SHADER = preload("res://shaders/terrain.gdshader")
 const DIRT_TEX = preload("res://assets/meadow/terrain_dirt.png")
 const NOISE_TEX = preload("res://assets/meadow/terrain_noise.png")
@@ -147,6 +160,7 @@ var terrain := PackedByteArray()
 var blocks := PackedByteArray()
 var map_path := ""
 var prop_nodes := {}
+var foliage_images := {}
 var building_nodes := {}
 var terrain_texture: ImageTexture
 var editing := false
@@ -341,6 +355,12 @@ func add_prop(item: Dictionary) -> void:
 	var size := float(item.get("scale", 1.0))
 	var at := Vector2(item.x, item.y)
 	var host := find_host(item)
+	var apple: bool = item.type == "fruit_apple"
+	if apple and not host.is_empty():
+		var variant := int(hash(str(item.id))) % 3
+		var light := canopy_color(host, at)
+		var shaded := light.get_luminance() < 0.40
+		tex = APPLE_CLUSTERS[variant + (3 if shaded else 0)]
 	var layer: String = item.get("layer", "auto")
 	# Something hung on a tree or house sorts just in front of it, so whoever
 	# walks in front of the tree still covers the fruit.
@@ -350,9 +370,23 @@ func add_prop(item: Dictionary) -> void:
 	var sprite: Sprite2D = prop.get_node("Sprite2D")
 	sprite.texture = tex
 	sprite.scale = Vector2.ONE * size
-	sprite.flip_h = item.get("flip", false)
+	# Painted lighting stays on the left even if the inspector has flip set.
+	sprite.flip_h = item.get("flip", false) if not apple else false
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	sprite.position.y = at.y - sort_y
 	sprite.offset = Vector2(0.0, -float(tex.get_height()) * (float(cfg.anchor_y) - 0.5))
+	if apple and not host.is_empty():
+		# Placement denotes the fruit, not the top of its leaves.
+		sprite.offset.y = -tex.get_height() * 0.5 + 4.0
+	if item.type in ["mushroom", "bush"]:
+		var edge := ShaderMaterial.new()
+		edge.shader = PROP_EDGE_SHADER
+		edge.set_shader_parameter("bush", item.type == "bush")
+		sprite.material = edge
+		if item.type == "bush":
+			var fringe := Node2D.new()
+			fringe.set_script(BUSH_FRINGE)
+			sprite.add_child(fringe)
 
 	var collider: CollisionShape2D = prop.get_node("CollisionShape2D")
 	if cfg.collision == "none" or not item.get("block", true) or not host.is_empty():
@@ -373,16 +407,79 @@ func add_prop(item: Dictionary) -> void:
 		collider.shape = rect_shape
 	entities.add_child(prop)
 
-	# Separate soft shadow on ShadowsLayer (does NOT participate in Y-sort!)
+	if not host.is_empty():
+		nest(sprite, item, host)
+
+	# Baked ground shadow on ShadowsLayer (does NOT participate in Y-sort!). Its foot
+	# is the picture's centre, and it never flips: the light does not move.
 	var shadow := Sprite2D.new()
 	shadow.name = str(item.id) + "_shadow"
-	shadow.texture = SHADOW_TEX
-	shadow.position = at + cfg.shadow_offset * size
-	shadow.scale = cfg.shadow_scale * size
-	shadow.modulate = Color(1.0, 1.0, 1.0, cfg.shadow_alpha)
+	shadow.texture = load("res://assets/shadow/%s.png" % item.type)
+	shadow.position = at
+	shadow.scale = Vector2.ONE * 2.0 * size
 	shadow.visible = host.is_empty() and layer != "front"
 	shadows_layer.add_child(shadow)
 	prop_nodes[item.id] = [prop, shadow]
+
+## Settles a hanging item among its host's leaves, each one a little different.
+func nest(sprite: Sprite2D, item: Dictionary, host: Dictionary) -> void:
+	var luck := RandomNumberGenerator.new()
+	luck.seed = hash(str(item.id))
+	sprite.rotation = deg_to_rad(luck.randf_range(-8.0, 8.0))
+	sprite.scale *= luck.randf_range(0.92, 1.05)
+	var cfg: Dictionary = PROP_CONFIG.get(host.get("type", ""), {})
+	if cfg.is_empty():
+		return
+	var tex: Texture2D = cfg.texture
+	var host_size := tex.get_size() * float(host.get("scale", 1.0))
+	var look := ShaderMaterial.new()
+	look.shader = HANGING_SHADER
+	look.set_shader_parameter("item_tex", sprite.texture)
+	look.set_shader_parameter("host", tex)
+	look.set_shader_parameter("host_size", host_size)
+	look.set_shader_parameter("host_at", Vector2(host.x, host.y) - Vector2(0.5, float(cfg.anchor_y)) * host_size)
+	look.set_shader_parameter("host_flip", host.get("flip", false))
+	look.set_shader_parameter("cluster", item.type == "fruit_apple")
+	look.set_shader_parameter("local_color", canopy_color(host, Vector2(item.x, item.y)))
+	sprite.material = look
+
+## Sample opaque foliage, caching CPU images instead of reading the GPU per item.
+func canopy_color(host: Dictionary, at: Vector2) -> Color:
+	var cfg: Dictionary = PROP_CONFIG.get(host.get("type", ""), {})
+	if cfg.is_empty():
+		return Color(0.48, 0.48, 0.18)
+	var tex: Texture2D = cfg.texture
+	if not foliage_images.has(tex.resource_path):
+		foliage_images[tex.resource_path] = tex.get_image()
+	var image: Image = foliage_images[tex.resource_path]
+	var p := (at - Vector2(host.x, host.y)) / float(host.get("scale", 1.0)) + tex.get_size() * Vector2(0.5, float(cfg.anchor_y))
+	if host.get("flip", false):
+		p.x = image.get_width() - 1.0 - p.x
+	var sum := Color(0, 0, 0, 0)
+	var weight := 0.0
+	for y in range(-6, 7, 3):
+		for x in range(-6, 7, 3):
+			var q := Vector2i(p) + Vector2i(x, y)
+			if Rect2i(Vector2i.ZERO, image.get_size()).has_point(q):
+				var c := image.get_pixelv(q)
+				if c.a > 0.5:
+					sum += c * c.a
+					weight += c.a
+	return Color(sum.r / weight, sum.g / weight, sum.b / weight) if weight > 0.0 else Color(0.48, 0.48, 0.18)
+
+func foliage_at(host: Dictionary, at: Vector2) -> bool:
+	if host.get("type", "") not in ["tree", "tree_b", "bush"]:
+		return false
+	var cfg: Dictionary = PROP_CONFIG[host.type]
+	var tex: Texture2D = cfg.texture
+	var p := (at - Vector2(host.x, host.y)) / float(host.get("scale", 1.0)) + tex.get_size() * Vector2(0.5, float(cfg.anchor_y))
+	if host.get("flip", false):
+		p.x = tex.get_width() - 1.0 - p.x
+	if not Rect2(Vector2.ZERO, tex.get_size() * Vector2(1.0, 0.92 if host.type == "bush" else 0.62)).has_point(p):
+		return false
+	if not foliage_images.has(tex.resource_path):
+		foliage_images[tex.resource_path] = tex.get_image()
+	return foliage_images[tex.resource_path].get_pixelv(Vector2i(p)).a > 0.35
 
 ## The tree or building an item hangs on, or {} when it stands on its own.
 func find_host(item: Dictionary) -> Dictionary:
@@ -391,7 +488,14 @@ func find_host(item: Dictionary) -> Dictionary:
 		for group in ["props", "buildings"]:
 			for other in map_data[group]:
 				if other.id == id:
-					return other
+					if item.type != "fruit_apple" or foliage_at(other, Vector2(item.x, item.y)):
+						return other
+	if item.type == "fruit_apple":
+		var best := {}
+		for other in map_data.props:
+			if foliage_at(other, Vector2(item.x, item.y)) and (best.is_empty() or float(other.y) > float(best.y)):
+				best = other
+		return best
 	return {}
 
 func add_building(item: Dictionary) -> void:
@@ -435,19 +539,16 @@ func build_fences() -> void:
 		posts[node] = true
 		posts[node + (Vector2i.RIGHT if along else Vector2i.DOWN)] = true
 		var shadow := Sprite2D.new()
-		shadow.texture = SHADOW_TEX
-		shadow.modulate.a = 0.6
+		shadow.texture = FENCE_SHADOW_H if along else FENCE_SHADOW_V
+		shadow.scale = Vector2.ONE * 2.0
+		shadow.position = at + (Vector2(step * 0.5, 0.0) if along else Vector2(0.0, step * 0.5))
 		if along:
 			fence_sprite(FENCE_RAIL_H, at + Vector2(step * 0.5, -0.5), 15.5)
 			fence_sprite(FENCE_PICKET, at + Vector2(step * 0.5, 0.0))
-			shadow.position = at + Vector2(step * 0.5 + 4.0, 2.0)
-			shadow.scale = Vector2(0.72, 0.30)
 		else:
 			fence_sprite(FENCE_RAIL_V, at + Vector2(0.0, -0.5), -40.5)
 			fence_sprite(FENCE_PICKET_SIDE, at + Vector2(0.0, step / 3.0))
 			fence_sprite(FENCE_PICKET_SIDE, at + Vector2(0.0, step * 2.0 / 3.0))
-			shadow.position = at + Vector2(6.0, step * 0.5)
-			shadow.scale = Vector2(0.30, 1.35)
 		fence_shadows.add_child(shadow)
 		if item.get("block", true):
 			add_rect(body, fence_rect(item))
