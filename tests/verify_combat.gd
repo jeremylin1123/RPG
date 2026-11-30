@@ -143,16 +143,10 @@ func run() -> void:
 	var world = load("res://scenes/World.tscn").instantiate()
 	root.add_child(world)
 	await ticks(2)
-	world.player.hit_stun_duration = 0.35
-	world.player.receive_hit(Vector2.RIGHT, 10)
-	await ticks(60)
-	check(world.player.dead and world.player.death_finished, "world reaches retry prompt")
-	Input.action_press("retry")
-	await ticks(4)
-	Input.action_release("retry")
-	check(not world.player.dead and world.player.health == 5, "R rebuilds living world")
-	check(is_equal_approx(world.player.hit_stun_duration, 0.35), "retry preserves trial stun setting")
-	check(world.get_tree().get_nodes_in_group("monsters").size() == world.map_data.spawners.reduce(func(sum, item): return sum + int(item.maxCount), 0), "retry restores monster population")
+	# Isolated actors above retain their old animation/hit regression coverage.
+	# The playable World now routes combat exclusively through encounters.
+	check(world.player.turn_based and not world.player.start_attack(), "World rejects realtime sword attacks")
+	check(world.player.health == 30 and is_instance_valid(world.battle), "World has turn battle controller and full HP")
 	world.queue_free()
 	await ticks(2)
 	print("VERIFY_COMBAT eight-way sword/hit/death wall interrupt zero/long-stun corpse fade retry failures=%d" % failures)

@@ -30,6 +30,8 @@ z_index = -2
 y_sort_enabled = true
 
 [node name="Player" parent="EntitiesLayer" instance=ExtResource("2")]
+max_health = 30
+turn_based = true
 
 [node name="Fences" type="Node2D" parent="EntitiesLayer"]
 y_sort_enabled = true

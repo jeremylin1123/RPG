@@ -4,6 +4,7 @@ const MAP = preload("res://scripts/map_data.gd")
 const PROP = preload("res://scenes/Prop.tscn")
 const SPAWNER = preload("res://scripts/spawner.gd")
 const BUILDING = preload("res://scripts/building.gd")
+const BATTLE = preload("res://scripts/turn_battle.gd")
 const SHADOW_TEX = preload("res://assets/meadow/shadow_soft.png")
 
 const FENCE_SHADOW_H = preload("res://assets/shadow/fence_h.png")
@@ -165,6 +166,10 @@ var building_nodes := {}
 var terrain_texture: ImageTexture
 var editing := false
 var editor_module: CanvasLayer
+var battle: CanvasLayer
+var battle_active := false
+var encounter_grace := 1.5
+var encounter_monsters: Array[Node] = []
 @onready var ground: TileMapLayer = $GroundLayer
 @onready var decals_layer: Node2D = $GroundDecalsLayer
 @onready var terrain_sprite: Sprite2D = $TerrainLayer
@@ -177,6 +182,8 @@ var editor_module: CanvasLayer
 @onready var player: CharacterBody2D = $EntitiesLayer/Player
 
 func _ready() -> void:
+	player.turn_based = true
+	player.max_health = 30
 	build_tileset()
 	var material := ShaderMaterial.new()
 	material.shader = TERRAIN_SHADER
@@ -195,6 +202,9 @@ func _ready() -> void:
 			editor_module.set_script(load(path))
 			editor_module.world = self
 			add_child(editor_module)
+	battle = BATTLE.new()
+	add_child(battle)
+	battle.finished.connect(finish_encounter)
 
 func start_map_path() -> String:
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(START_MAP_FILE)) if FileAccess.file_exists(START_MAP_FILE) else null
@@ -222,6 +232,8 @@ func editor_allowed() -> bool:
 	return (OS.has_feature("editor") or OS.has_feature("level_editor")) and OS.get_environment("ENABLE_LEVEL_EDITOR").to_lower() == "true"
 
 func _unhandled_key_input(event: InputEvent) -> void:
+	if battle_active:
+		return
 	if event.is_action_pressed("toggle_editor") and not event.is_echo() and is_instance_valid(editor_module):
 		editor_module.toggle()
 		get_viewport().set_input_as_handled()
@@ -653,15 +665,19 @@ func build_spawners() -> void:
 	for item in map_data.spawners:
 		var spawner := Node2D.new()
 		spawner.set_script(SPAWNER)
+		spawner.turn_based = true
 		$Spawners.add_child(spawner)
 		spawner.configure(item, entities)
 		spawner.frozen = editing
 
 func _process(_delta: float) -> void:
+	encounter_grace = maxf(0.0, encounter_grace - _delta)
 	if not editing:
 		camera.position = player.position
 
 func set_editing(active: bool) -> void:
+	if battle_active:
+		return
 	editing = active
 	player.controls_enabled = not active
 	for node in $Spawners.get_children():
@@ -681,3 +697,43 @@ func retry_combat() -> void:
 		return
 	# Retain the player's trial settings, including the stun slider value.
 	rebuild(export_data())
+
+func begin_encounter(monster: CharacterBody2D) -> bool:
+	if battle_active or editing or encounter_grace > 0.0 or player.dead or not is_instance_valid(battle) or not is_instance_valid(monster) or monster.dead:
+		return false
+	battle_active = true
+	encounter_monsters = [monster]
+	for other in get_tree().get_nodes_in_group("monsters"):
+		if other != monster and not other.dead and other.home == monster.home and other.position.distance_to(monster.position) < 180.0 and encounter_monsters.size() < 3:
+			encounter_monsters.append(other)
+	player.velocity = Vector2.ZERO
+	player.controls_enabled = false
+	$EntitiesLayer.process_mode = Node.PROCESS_MODE_DISABLED
+	$Spawners.process_mode = Node.PROCESS_MODE_DISABLED
+	if is_instance_valid(editor_module):
+		editor_module.process_mode = Node.PROCESS_MODE_DISABLED
+	$HUD.hide()
+	battle.begin(player, encounter_monsters)
+	return true
+
+func finish_encounter(result: String, remaining_health: int) -> void:
+	if result == "victory":
+		for monster in encounter_monsters:
+			if is_instance_valid(monster):
+				monster.dead = true
+				monster.queue_free()
+	encounter_monsters.clear()
+	battle_active = false
+	encounter_grace = 3.0
+	$EntitiesLayer.process_mode = Node.PROCESS_MODE_INHERIT
+	$Spawners.process_mode = Node.PROCESS_MODE_INHERIT
+	if is_instance_valid(editor_module):
+		editor_module.process_mode = Node.PROCESS_MODE_INHERIT
+	player.controls_enabled = true
+	if result == "defeat":
+		rebuild(export_data())
+	else:
+		player.health = maxi(1, remaining_health)
+		player.health_changed.emit(player.health, player.max_health)
+		player.update_animation()
+	$HUD.show()

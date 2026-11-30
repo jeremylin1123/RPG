@@ -14,6 +14,10 @@ func _ready() -> void:
 	add_child(health_label)
 	player.health_changed.connect(update_health)
 	update_health(player.health, player.max_health)
+	if player.turn_based:
+		get_node("Title").text = "MEADOW / 林間小徑"
+		get_node("Hint").text = "WASD / 方向鍵移動　·　接近史萊姆進入回合戰鬥"
+		return
 
 	var settings := HBoxContainer.new()
 	settings.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
@@ -71,6 +75,8 @@ func _ready() -> void:
 	)
 
 func _process(_delta: float) -> void:
+	if player.turn_based:
+		return
 	death_panel.visible = player.dead and player.death_finished and player.controls_enabled
 	var size := get_viewport().get_visible_rect().size
 	death_panel.position = Vector2((size.x - death_panel.size.x) * 0.5, size.y * 0.24)

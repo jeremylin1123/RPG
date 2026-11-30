@@ -1,9 +1,10 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/player.gd" id="1"]
 [ext_resource type="SpriteFrames" path="res://assets/traveler/traveler_frames.tres" id="2"]
 [ext_resource type="Texture2D" path="res://assets/meadow/shadow_soft.png" id="3"]
 [ext_resource type="Shader" path="res://shaders/hit_flash.gdshader" id="4"]
+[ext_resource type="Script" path="res://scripts/quiet_idle.gd" id="5"]
 
 [sub_resource type="ShaderMaterial" id="HitFlash"]
 resource_local_to_scene = true
@@ -34,6 +35,7 @@ modulate = Color(1, 1, 1, 0.8)
 texture = ExtResource("3")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Visuals"]
+script = ExtResource("5")
 material = SubResource("HitFlash")
 texture_filter = 4
 scale = Vector2(0.5085, 0.5085)
