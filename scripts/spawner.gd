@@ -6,6 +6,7 @@ var entities: Node2D
 var monsters: Array[Node] = []
 var remaining: float = 0.0
 var frozen := false
+var turn_based := false
 
 func configure(data: Dictionary, layer: Node2D) -> void:
 	definition = data.duplicate(true)
@@ -16,6 +17,9 @@ func configure(data: Dictionary, layer: Node2D) -> void:
 
 func spawn_one() -> void:
 	var monster = MONSTER.instantiate()
+	monster.turn_based = turn_based
+	if turn_based:
+		monster.encounter_requested.connect(get_parent().get_parent().begin_encounter)
 	monster.position = position + Vector2.from_angle(randf() * TAU) * minf(48.0, float(definition.patrolRadius)) * randf()
 	monster.home = position
 	monster.radius = float(definition.patrolRadius)

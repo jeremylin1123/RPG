@@ -20,6 +20,7 @@ const WALK_CLIP_SPEED := 120.0
 @export var sword_reach := 100.0
 @export var sword_half_angle := 65.0
 var controls_enabled: bool = true
+@export var turn_based := false
 var facing: String = "s"
 var health := 5
 var dead := false
@@ -76,7 +77,7 @@ func _physics_process(delta: float) -> void:
 		if sprite.frame in [2, 3]:
 			apply_sword_hits()
 		return
-	if Input.is_action_just_pressed("attack"):
+	if not turn_based and Input.is_action_just_pressed("attack"):
 		start_attack()
 		return
 	var direction := Input.get_vector("move_left", "move_right", "move_up", "move_down") if controls_enabled else Vector2.ZERO
@@ -127,7 +128,7 @@ func update_hit_flash() -> void:
 	sprite.self_modulate.a = 0.6 if invulnerability_remaining > 0.0 and elapsed > 0.16 and int(elapsed * 16.0) % 2 == 0 else 1.0
 
 func start_attack() -> bool:
-	if dead or not controls_enabled or hit_stun > 0.0 or attacking:
+	if turn_based or dead or not controls_enabled or hit_stun > 0.0 or attacking:
 		return false
 	attacking = true
 	attack_targets.clear()

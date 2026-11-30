@@ -27,6 +27,26 @@ func run() -> void:
 	await process_frame
 	if world.editing:
 		failures += 1
+	world.battle.pace = 0.01
+	world.encounter_grace = 0.0
+	var foe = world.get_node("Spawners").get_child(0).monsters[0]
+	if not world.begin_encounter(foe):
+		failures += 1
+	for i in 600:
+		if world.battle.phase == "command":
+			break
+		await process_frame
+	if world.battle.phase != "command" or world.player.controls_enabled or not world.battle.hero_sprite.sprite_frames == world.player.sprite.sprite_frames:
+		failures += 1
+	else:
+		world.battle.submit("flee")
+	for i in 600:
+		if world.battle.phase == "closed":
+			break
+		await process_frame
+	if world.battle.phase != "closed" or world.battle_active or not world.player.controls_enabled:
+		failures += 1
+	print("RELEASE_TURN_BATTLE encounter/entry/retreat verified=", failures == 0)
 	print("RELEASE editor_absent=", not is_instance_valid(world.editor_module), " editing=", world.editing, " failures=", failures)
 	world.queue_free()
 	await process_frame

@@ -1,5 +1,16 @@
 # Active character baseline
 
+- Development is paused by the user's explicit instruction (2026-11-30).
+  Read `docs/turn-based-plan.md` before resuming. Do not continue character art,
+  battle features, or rendering without a new request to resume.
+
+- The playable World now uses **turn-based encounters**, with enemies on the
+  left and the traveler on the right. `scripts/turn_battle.gd` owns combat;
+  `tests/verify_turn_battle.gd` covers it. Old isolated realtime actor tests are
+  regression coverage, not the current gameplay. Archer production is paused.
+- The user requested quieter idle movement. `scripts/quiet_idle.gd` holds the
+  approved neutral sprite with subtle breathing; original atlas hashes stay intact.
+
 - This branch's approved in-game character is **traveler_v2**, a 3D-rigged
   character rendered into eight-direction 2D sprite atlases. It is NOT the
   earlier runtime 2D paper-doll system.

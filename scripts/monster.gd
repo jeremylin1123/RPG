@@ -1,5 +1,7 @@
 extends CharacterBody2D
 
+signal encounter_requested(monster: CharacterBody2D)
+
 # Order matches Vector2.angle() in 45-degree steps (y points down).
 const FACINGS: Array[String] = ["e", "se", "s", "sw", "w", "nw", "n", "ne"]
 const COLORS: Array[SpriteFrames] = [
@@ -40,6 +42,7 @@ var rethink: float = 0.0
 var rest: float = 0.0
 var facing: String = "s"
 var frozen := false
+var turn_based := false
 var attacking := false
 var attack_direction := Vector2.ZERO
 var attack_blocked := false
@@ -108,8 +111,13 @@ func _physics_process(delta: float) -> void:
 		if not moving or sprite.frame < AIR_FRAMES[0]:
 			if can_notice_player():
 				target = player.position
-				if position.distance_to(target) <= ATTACK_RANGE and attack_cooldown <= 0.0:
-					start_attack()
+				if position.distance_to(target) <= (58.0 if turn_based else ATTACK_RANGE) and attack_cooldown <= 0.0:
+					if turn_based:
+						var ray := PhysicsRayQueryParameters2D.create(global_position, player.global_position, 1)
+						if get_world_2d().direct_space_state.intersect_ray(ray).is_empty():
+							encounter_requested.emit(self)
+					else:
+						start_attack()
 					return
 			elif rethink <= 0.0 or position.distance_to(target) < 20.0:
 				if moving and sprite.frame == 0 and randf() < 0.6:
@@ -133,7 +141,7 @@ func can_notice_player() -> bool:
 	return is_instance_valid(player) and player.controls_enabled and not player.dead and position.distance_to(player.position) <= NOTICE_RANGE and player.position.distance_to(home) <= radius
 
 func start_attack() -> void:
-	if dead or hurt or frozen or not can_notice_player():
+	if turn_based or dead or hurt or frozen or not can_notice_player():
 		return
 	# Commit to this direction during anticipation, so stepping aside works.
 	attack_direction = position.direction_to(player.position)
