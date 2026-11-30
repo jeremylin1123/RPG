@@ -79,7 +79,7 @@ UTF-8 JSON，`scripts/map_data.gd` 是載入／驗證／升級／序列化入口
 - `bush`：`116×42` px 水平膠囊
 - `flower` / `mushroom`：純裝飾無碰撞（停用 `CollisionShape2D`、`collision_layer = 0`），仍保留於 `EntitiesLayer` 參與 Y-sort
 
-玩家及怪物使用水平膠囊腳底碰撞。物理層：1 世界與擋全部、2 只擋人物、3 只擋怪物；玩家 mask 為 1+2，怪物 mask 為 1+3。自動地圖四邊界不寫入 JSON。
+玩家及怪物使用水平膠囊腳底碰撞。物理層：1 世界與擋全部、2 怪物身體、3 玩家身體、4 只擋人物、5 只擋怪物；玩家 mask 為 1、2、4，怪物 mask 為 1、2、3、5。自動地圖四邊界不寫入 JSON。
 
 ## Example
 

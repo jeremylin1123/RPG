@@ -16,8 +16,8 @@ const FENCE_RAIL_H = preload("res://assets/meadow/fence_rail_h.png")
 const FENCE_RAIL_V = preload("res://assets/meadow/fence_rail_v.png")
 const MAP_DIR := "res://data/maps/"
 const START_MAP_FILE := "res://data/start_map.json"
-# Physics layer bit for each MAP.Block kind; players mask 1|2, monsters mask 1|4.
-const BLOCK_LAYERS := {MAP.Block.ALL: 1, MAP.Block.PLAYER: 2, MAP.Block.MONSTER: 4}
+# Physics layer bits for each MAP.Block kind. Bits 2 and 4 are monster and player bodies.
+const BLOCK_LAYERS := {MAP.Block.ALL: 1, MAP.Block.PLAYER: 8, MAP.Block.MONSTER: 16}
 
 const GRASS_TEXTURES := [
 	preload("res://assets/meadow/grass_0.png"),
@@ -279,6 +279,7 @@ func rebuild(data: Dictionary, keep_player := false) -> void:
 		player.position = Vector2(map_data.playerSpawn.x, map_data.playerSpawn.y)
 	build_spawners()
 	set_editing(editing)
+	player.reset_combat()
 
 func extent() -> Vector2:
 	return Vector2(map_data.ground.width, map_data.ground.height) * MAP.TILE_SIZE
@@ -542,11 +543,11 @@ func apply_camera_limits() -> void:
 	camera.limit_bottom = 1000000 if editing else int(size.y)
 
 func build_spawners() -> void:
-	for spawner in $Spawners.get_children():
-		for monster in spawner.monsters:
-			if is_instance_valid(monster) and monster.get_parent():
-				monster.get_parent().remove_child(monster)
-				monster.queue_free()
+	# Includes corpses, which have already left their spawner's list.
+	for node in entities.get_children():
+		if node.is_in_group("monsters"):
+			entities.remove_child(node)
+			node.queue_free()
 	clear_children($Spawners)
 	for item in map_data.spawners:
 		var spawner := Node2D.new()
@@ -564,8 +565,18 @@ func set_editing(active: bool) -> void:
 	player.controls_enabled = not active
 	for node in $Spawners.get_children():
 		node.frozen = active
+	# Corpses have already left the spawner's live population.
+	for node in entities.get_children():
+		if node.get_script() == load("res://scripts/monster.gd"):
+			node.frozen = active
 	$HUD.visible = not active
 	if not active:
 		camera.zoom = Vector2.ONE
 		camera.position = player.position
 	apply_camera_limits()
+
+func retry_combat() -> void:
+	if editing or not player.dead or not player.death_finished:
+		return
+	# Retain the player's trial settings, including the stun slider value.
+	rebuild(export_data())
