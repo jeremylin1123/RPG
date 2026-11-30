@@ -42,19 +42,22 @@ python tools/build_slime_attack_preview.py C:/Users/User/rpg-stage/slime-attack-
 | 筆刷粗細 | `[`、`]` 或側欄滑桿 |
 | 阻擋 | X 全部、C 擦除；側欄另有只擋人物／只擋怪物。B 切換阻擋畫面，試玩時也有效 |
 | 柵欄、崖壁 | F／K 後拖移，自動接合；右鍵拖移拆除 |
+| 建築 | 選小木屋／石屋／茅屋後點一下；選取時右側面板才出現：牆面與屋頂樣式、三組顏色、寬／牆高／屋頂高、20 種門窗與裝飾。點零件可單獨搬動、縮放、染色、翻轉，Ctrl+D 複製 |
+| 水果 | 點在樹、灌木或房子上會掛在它前面，並跟著搬動或一起刪除；放在其他地方就是單獨物件。V 選取後可改圖層 |
+| 海水、沙灘 | O／T 後拖移，岸邊與浪花自動生成；「海水阻擋人物與怪物」可關閉 |
 | 物件 | 點一下放置、拖移連續放置、右鍵刪除；V 選取搬動，Delete 刪除，E 橡皮擦 |
 | 鏡頭 | 滾輪縮放；中鍵或空白鍵+左鍵拖移；WASD／方向鍵；Home 看全圖 |
 | 試玩 | F1 從角色目前位置；P 從滑鼠位置 |
 | 檔案 | Ctrl+S 儲存、Ctrl+Z 復原、Ctrl+Y 重做（60 步） |
 
-道路與草皮不會擋路。樹、石、灌木、柵欄放置時自帶腳底阻擋，可用「自帶阻擋」或選取後的核取方塊關閉。刪除物件時，底下若是空白會依周圍地形補上。地圖存於 `data/maps/`，覆寫前的版本備份至 `user://map_backups/`（Windows：`%APPDATA%/Godot/app_userdata/Meadow 2.5D RPG/map_backups`）。「設為起始地圖」寫入 `data/start_map.json`。
+道路、草皮與沙灘不會擋路。樹、石、灌木、柵欄放置時自帶腳底阻擋，可用「自帶阻擋」或選取後的核取方塊關閉。刪除物件時，底下若是空白會依周圍地形補上。地圖存於 `data/maps/`，覆寫前的版本備份至 `user://map_backups/`（Windows：`%APPDATA%/Godot/app_userdata/Meadow 2.5D RPG/map_backups`）。「設為起始地圖」寫入 `data/start_map.json`。
 
 必須同時滿足 `(OS.has_feature("editor") OR OS.has_feature("level_editor")) AND ENABLE_LEVEL_EDITOR=true`。標準編輯器執行檔有 editor feature；自訂開發匯出需另建 preset，加 level_editor 並包含 editor_tools。正式 Windows Release 無該 tag，排除 `editor_tools/*`、測試與文件。World 僅於 gate 後動態載入；PCK 隔離測試證實工具不存在、即使 env=true，F1 仍無作用。此設計不防止使用者替換整個遊戲程式。
 
-重新產生道路質感與柵欄零件：`python tools/build_terrain_assets.py`（只讀取 `assets/meadow` 既有素材）。以指令產生隨機地圖：
+重新產生素材：`python tools/build_terrain_assets.py`（道路質感、柵欄）、`python tools/build_decor_assets.py`（小石頭、海邊、水果、建築）。外部素材來源與授權見 `docs/asset-credits.md`。以指令產生隨機地圖：
 
 ```powershell
-& $godot --headless --path . --script res://tools/generate_meadow.gd -- <名稱> <寬> <高> <種子>
+& $godot --headless --path . --script res://tools/generate_meadow.gd -- <名稱> <寬> <高> <種子> [coast]
 ```
 
 ## Structure
@@ -63,12 +66,12 @@ python tools/build_slime_attack_preview.py C:/Users/User/rpg-stage/slime-attack-
 project.godot
 export_presets.cfg
 scenes/          World.tscn  Player.tscn  Monster.tscn  Prop.tscn
-scripts/         world.gd  player.gd  monster.gd  spawner.gd  map_data.gd
+scripts/         world.gd  player.gd  monster.gd  spawner.gd  map_data.gd  building.gd
 shaders/         terrain.gdshader  hit_flash.gdshader
-assets/          meadow/  slime/  traveler/
-data/            start_map.json  maps/meadow.json  maps/meadow_classic.json
-editor_tools/    level_editor.gd  overlay.gd  map_generator.gd  blocks.gdshader
-docs/            map-schema.md  map-editor-plan.md  verification.md
+assets/          meadow/  decor/  building/  slime/  traveler/
+data/            start_map.json  maps/meadow.json  maps/coast.json  maps/meadow_classic.json
+editor_tools/    level_editor.gd  building_panel.gd  overlay.gd  map_generator.gd  blocks.gdshader
+docs/            asset-credits.md  map-schema.md  map-editor-plan.md  verification.md
 tests/           verify.gd  capture.gd  release_probe.gd
 tools/           verify.ps1
 ```
@@ -120,5 +123,5 @@ $env:ENABLE_LEVEL_EDITOR = 'true'
 - 大地圖（128×128、約 3000 物件）看全圖時約 30 fps；一般縮放與遊戲中不受影響。
 - 傳送門尚未實作，設計見 `docs/map-editor-plan.md`。
 - 存檔時提醒出生點被擋與地面未填滿，但不檢查整條路線是否走得通。
-- 地形目前只有草皮與泥土路，尚無區塊串流；角色動作為 Blender 預渲染圖集，見 `assets/traveler/` 與 `tools/build_traveler_atlas.py`；attack 影格已備妥，尚未接戰鬥輸入。
+- 房屋尚不能進入、水果尚不能採收；地圖無區塊串流；角色動作為 Blender 預渲染圖集，見 `assets/traveler/` 與 `tools/build_traveler_atlas.py`；attack 影格已備妥，尚未接戰鬥輸入。
 - UI 技能搜尋結果偏行銷頁及手機回饋，不適用本工具，採一般原則：清楚標籤、對比、48 px 按鈕與狀態回饋。

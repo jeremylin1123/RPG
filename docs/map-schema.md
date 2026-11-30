@@ -24,12 +24,19 @@ UTF-8 JSON，`scripts/map_data.gd` 是載入／驗證／升級／序列化入口
 | ground.tileSize | integer | 固定 128 |
 | ground.defaultTile | integer | 固定 0；未指定 `ground.tiles` 的格子以確定性雜湊分佈 `grass_0`–`grass_3` |
 | ground.tiles | array | 選填，最多 16384 項，覆寫指定格 `{x, y, tile}`（`tile` 為 0–3） |
-| terrain | object | 選填，`{cell: 16, data}`；每 16 px 一格：0 空白、1 草皮、2 泥土路。`data` 為逐列位元組經 deflate 壓縮後的 base64 |
+| terrain | object | 選填，`{cell: 16, data}`；每 16 px 一格：0 空白、1 草皮、2 泥土路、3 沙灘、4 海水。`data` 為逐列位元組經 deflate 壓縮後的 base64 |
 | blocks | object | 選填，格式同 `terrain`：0 無、1 擋全部、2 只擋人物、3 只擋怪物 |
 | fences | array | 選填，最多 16384 項，64 px 格點之間的一段柵欄 |
 | fences[].x / y | integer | 起點格點（世界座標 ÷ 64） |
 | fences[].dir | string | `h` 往右一段、`v` 往下一段；立柱與轉角由遊戲自動產生 |
 | fences[].block | boolean | 選填，預設 true |
+| waterBlocks | boolean | 選填，預設 true；海水格是否阻擋人物與怪物 |
+| buildings | array | 選填，最多 512 項；座標為正面牆腳中央 |
+| buildings[].width / wallHeight / roofHeight | number | 160–1280／80–480／48–480 像素 |
+| buildings[].wall / roof | string | `logs`、`planks`、`stone`／`shingles`、`straw` |
+| buildings[].wallColor / roofColor / trimColor | string | HTML 色碼 |
+| buildings[].block | boolean | 選填，預設 true |
+| buildings[].parts | array | 最多 200 項 `{type, x, y, scale?, flip?, color?}`，座標相對牆腳中央，依序疊放；類型見 `scripts/building.gd` 的 `PARTS` |
 | playerSpawn | object | 必填，數值 x/y，世界像素 |
 | decals | array | 選填（預設 `[]`），最多 4096 項，地面柔邊泥土貼花 |
 | decals[].id | string | 非空，全圖唯一 |
@@ -43,8 +50,11 @@ UTF-8 JSON，`scripts/map_data.gd` 是載入／驗證／升級／序列化入口
 | cliffs[].x / y | integer | 格座標（0 至 width-1 / height-1） |
 | props | array | 必填，最多 4096 項 |
 | props[].id | string | 非空，與全圖所有道具、貼花、崖壁、生怪點、碰撞 id 唯一 |
-| props[].type | string | `tree`、`tree_b`、`fence`、`fence_end`、`rock`、`rock_b`、`bush`、`flower`、`mushroom` |
+| props[].type | string | `tree`、`tree_b`、`fence`、`fence_end`、`rock`、`rock_b`、`bush`、`flower`、`mushroom`，以及 `scripts/map_data.gd` `PROP_TYPES` 的小石頭、海邊與水果 |
 | props[].x / y | number | 腳底像素 |
+| props[].scale / flip | number / boolean | 選填，0.1–8／左右翻轉 |
+| props[].layer | string | 選填：`auto` 依前後、`front` 最上層、`ground` 貼地 |
+| props[].on | string | 選填，所掛物件的 id；排序在該物件正前方，無碰撞與地面陰影 |
 | props[].block | boolean | 選填，預設 true；false 時只當裝飾 |
 | spawners | array | 必填，最多 4096 項 |
 | spawners[].id | string | 全圖唯一 |

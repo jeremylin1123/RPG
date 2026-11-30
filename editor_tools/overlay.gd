@@ -2,6 +2,7 @@ extends Node2D
 ## Draws blocking, grid, spawn ranges and the pointer preview over the map.
 
 const MAP = preload("res://scripts/map_data.gd")
+const BUILDING = preload("res://scripts/building.gd")
 const BLOCK_SHADER = preload("res://editor_tools/blocks.gdshader")
 const PROP_TINT := Color(1.0, 0.55, 0.15)
 
@@ -65,10 +66,15 @@ func draw_shapes() -> void:
 		for item in world.map_data.props:
 			var cfg: Dictionary = world.PROP_CONFIG[item.type]
 			if cfg.collision != "none" and item.get("block", true):
-				rects.append(Rect2(Vector2(item.x, item.y) - cfg.size * 0.5, cfg.size))
+				var base: Vector2 = cfg.size * float(item.get("scale", 1.0))
+				rects.append(Rect2(Vector2(item.x, item.y) - base * 0.5, base))
 		for item in world.map_data.fences:
 			if item.get("block", true):
 				rects.append(world.fence_rect(item))
+		for item in world.map_data.buildings:
+			if item.get("block", true):
+				var box := BUILDING.footprint(item)
+				rects.append(Rect2(box.position + Vector2(item.x, item.y), box.size))
 		fill_rects(rects)
 		for item in world.map_data.cliffs:
 			var tile: TileData = world.cliff_layer.get_cell_tile_data(Vector2i(int(item.x), int(item.y)))
@@ -94,7 +100,15 @@ func draw_shapes() -> void:
 		var box := Rect2(Vector2(item.x, item.y), Vector2.ZERO).grow(44)
 		if editor.selected_group == "props":
 			box = editor.prop_rect(item)
+		elif editor.selected_group == "buildings":
+			box = BUILDING.bounds(item)
+			box.position += Vector2(item.x, item.y)
 		shapes.draw_rect(box.grow(line_width(4)), Color.WHITE, false, line_width(3))
+		var part: Dictionary = editor.selected_part()
+		if not part.is_empty():
+			var small := BUILDING.part_rect(part)
+			small.position += Vector2(item.x, item.y)
+			shapes.draw_rect(small.grow(line_width(3)), Color(1, 0.9, 0.4), false, line_width(3))
 
 ## One batch for all rectangles; thousands of separate draws would be slow.
 func fill_rects(rects: Array[Rect2]) -> void:
@@ -144,10 +158,17 @@ func draw_cursor() -> void:
 		"prop":
 			var cfg: Dictionary = world.PROP_CONFIG[editor.tool.id]
 			var size: Vector2 = cfg.texture.get_size()
-			cursor.draw_texture(cfg.texture, snapped_point(at) - Vector2(size.x * 0.5, size.y * cfg.anchor_y), Color(1, 1, 1, 0.55))
+			cursor.draw_texture(cfg.texture, snapped_point(at) - Vector2(size.x * 0.5, size.y * cfg.anchor_y), Color(1, 1, 1, 0.6))
+			if cfg.get("hangs", false):
+				var host: Dictionary = editor.host_at(snapped_point(at))
+				if not host.is_empty():
+					cursor.draw_arc(snapped_point(at) - Vector2(0, size.y * 0.4), maxf(size.x, size.y) * 0.75, 0, TAU, 32, Color(0.6, 1.0, 0.5), line_width(2))
 		"decal":
 			var texture: Texture2D = world.DECAL_TEXTURES[editor.tool.id]
 			cursor.draw_texture(texture, snapped_point(at) - texture.get_size() * 0.5, Color(1, 1, 1, 0.55))
+		"building":
+			var box := BUILDING.bounds(BUILDING.DEFAULTS)
+			cursor.draw_rect(Rect2(box.position + snapped_point(at), box.size), Color(1, 0.9, 0.5), false, line_width(2))
 		"spawner":
 			cursor.draw_arc(snapped_point(at), 200.0, 0, TAU, 64, Color(0.4, 1, 0.6), line_width(2))
 		"player":

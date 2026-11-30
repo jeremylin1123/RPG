@@ -13,15 +13,17 @@ var taken: Array = []
 var clearings: Array = []
 var next_id := 0
 
-static func meadow(width: int, height: int, seed_value: int) -> Dictionary:
-	return new().build(width, height, seed_value)
+static func meadow(width: int, height: int, seed_value: int, coast := false) -> Dictionary:
+	return new().build(width, height, seed_value, coast)
 
-func build(width: int, height: int, seed_value: int) -> Dictionary:
+func build(width: int, height: int, seed_value: int, coast: bool) -> Dictionary:
 	rng.seed = seed_value
 	data = MAP.blank(width, height, MAP.Terrain.GRASS)
 	size = MAP.grid_size(data.ground)
 	extent = Vector2(width, height) * MAP.TILE_SIZE
 	terrain = MAP.filled_grid(data.ground, MAP.Terrain.GRASS)
+	if coast:
+		lay_coast()
 	place_clearings()
 	lay_roads()
 	place_cliffs()
@@ -29,12 +31,42 @@ func build(width: int, height: int, seed_value: int) -> Dictionary:
 	place_spawners()
 	plant_forest()
 	scatter()
+	if coast:
+		scatter_shore()
 	data.terrain = MAP.encode_grid(terrain)
 	return data
 
 func item_id(prefix: String) -> String:
 	next_id += 1
 	return "%s_%d" % [prefix, next_id]
+
+## Sea along the south edge behind a winding beach.
+func lay_coast() -> void:
+	var noise := FastNoiseLite.new()
+	noise.seed = rng.randi()
+	noise.frequency = 0.012
+	for x in size.x:
+		var shore := size.y * 0.76 + noise.get_noise_1d(x) * size.y * 0.13
+		var beach := 9.0 + noise.get_noise_1d(x * 1.7 + 900.0) * 6.0
+		for y in range(maxi(0, int(shore - beach)), size.y):
+			terrain[y * size.x + x] = MAP.Terrain.WATER if y > shore else MAP.Terrain.SAND
+
+func ground_at(at: Vector2) -> int:
+	var cell := Vector2i((at / MAP.CELL).floor())
+	return terrain[cell.y * size.x + cell.x] if Rect2i(Vector2i.ZERO, size).has_point(cell) else MAP.Terrain.EMPTY
+
+func scatter_shore() -> void:
+	for i in int(extent.x / 90.0):
+		for attempt in 30:
+			var at := spot(40.0)
+			var sandy := ground_at(at) == MAP.Terrain.SAND
+			if not sandy and ground_at(at) != MAP.Terrain.WATER:
+				continue
+			var kinds := ["shell", "shell", "conch", "starfish", "pebble_a", "pebble_b", "driftwood"] if sandy else ["reef_a", "reef_b", "coral_red", "coral_pink", "seaweed", "seaweed"]
+			var type: String = kinds[rng.randi() % kinds.size()]
+			if is_free(at, 34.0):
+				add_prop(type, at, 44.0)
+				break
 
 func place_clearings() -> void:
 	var wanted := clampi(int(extent.x * extent.y / 3200000.0), 2, 12)
@@ -43,10 +75,10 @@ func place_clearings() -> void:
 		if clearings.size() >= wanted:
 			break
 		var at := Vector2(rng.randf_range(margin, extent.x - margin), rng.randf_range(margin, extent.y - margin))
-		if clearings.all(func(c): return c.distance_to(at) > 1000.0):
+		if ground_at(at + Vector2(0, 260)) == MAP.Terrain.GRASS and clearings.all(func(c): return c.distance_to(at) > 1000.0):
 			clearings.append(at)
 	if clearings.is_empty():
-		clearings.append(extent * 0.5)
+		clearings.append(extent * Vector2(0.5, 0.35))
 	clearings.sort_custom(func(a, b): return a.x < b.x)
 	var home := 0
 	for i in clearings.size():
@@ -104,14 +136,14 @@ func paint(at: Vector2, radius: float) -> void:
 	var to := Vector2i(((at + Vector2.ONE * radius) / MAP.CELL).ceil()).clamp(Vector2i.ZERO, size)
 	for y in range(from.y, to.y):
 		for x in range(from.x, to.x):
-			if ((Vector2(x, y) + Vector2(0.5, 0.5)) * MAP.CELL).distance_to(at) <= radius:
+			if ((Vector2(x, y) + Vector2(0.5, 0.5)) * MAP.CELL).distance_to(at) <= radius and terrain[y * size.x + x] != MAP.Terrain.WATER:
 				terrain[y * size.x + x] = MAP.Terrain.DIRT
 
 func dirt_near(at: Vector2, reach: float) -> bool:
 	for offset in [Vector2.ZERO, Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1), Vector2(0.7, 0.7), Vector2(-0.7, 0.7), Vector2(0.7, -0.7), Vector2(-0.7, -0.7)]:
 		for part in [0.5, 1.0]:
 			var cell := Vector2i(((at + offset * reach * part) / MAP.CELL).floor())
-			if Rect2i(Vector2i.ZERO, size).has_point(cell) and terrain[cell.y * size.x + cell.x] == MAP.Terrain.DIRT:
+			if Rect2i(Vector2i.ZERO, size).has_point(cell) and terrain[cell.y * size.x + cell.x] != MAP.Terrain.GRASS:
 				return true
 	return false
 
@@ -184,7 +216,7 @@ func place_spawners() -> void:
 			break
 		var at := spot(260.0)
 		var home := Vector2(data.playerSpawn.x, data.playerSpawn.y)
-		if at.distance_to(home) < 620.0 or not is_free(at, 200.0):
+		if at.distance_to(home) < 620.0 or ground_at(at + Vector2(0, 240)) in [MAP.Terrain.SAND, MAP.Terrain.WATER] or not is_free(at, 200.0):
 			continue
 		data.spawners.append({"id": item_id("slime"), "monsterType": "slime", "x": roundf(at.x), "y": roundf(at.y), "maxCount": rng.randi_range(2, 3), "respawnSec": 6, "patrolRadius": 220})
 		taken.append([at, 130.0])

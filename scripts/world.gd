@@ -3,6 +3,7 @@ extends Node2D
 const MAP = preload("res://scripts/map_data.gd")
 const PROP = preload("res://scenes/Prop.tscn")
 const SPAWNER = preload("res://scripts/spawner.gd")
+const BUILDING = preload("res://scripts/building.gd")
 const SHADOW_TEX = preload("res://assets/meadow/shadow_soft.png")
 
 const TERRAIN_SHADER = preload("res://shaders/terrain.gdshader")
@@ -120,6 +121,24 @@ const PROP_CONFIG := {
 		"shadow_offset": Vector2(3, 2),
 		"shadow_alpha": 0.48,
 	},
+	"pebble_a": {"texture": preload("res://assets/decor/pebble_a.png"), "anchor_y": 0.84, "collision": "none", "size": Vector2.ZERO, "shadow_scale": Vector2(0.42, 0.28), "shadow_offset": Vector2(3, 1), "shadow_alpha": 0.6},
+	"pebble_b": {"texture": preload("res://assets/decor/pebble_b.png"), "anchor_y": 0.84, "collision": "none", "size": Vector2.ZERO, "shadow_scale": Vector2(0.34, 0.22), "shadow_offset": Vector2(2, 1), "shadow_alpha": 0.6},
+	"pebble_cluster": {"texture": preload("res://assets/decor/pebble_cluster.png"), "anchor_y": 0.82, "collision": "none", "size": Vector2.ZERO, "shadow_scale": Vector2(0.86, 0.40), "shadow_offset": Vector2(4, 1), "shadow_alpha": 0.55},
+	"shell": {"texture": preload("res://assets/decor/shell.png"), "anchor_y": 0.86, "collision": "none", "size": Vector2.ZERO, "shadow_scale": Vector2(0.32, 0.20), "shadow_offset": Vector2(2, 1), "shadow_alpha": 0.5},
+	"conch": {"texture": preload("res://assets/decor/conch.png"), "anchor_y": 0.86, "collision": "none", "size": Vector2.ZERO, "shadow_scale": Vector2(0.40, 0.22), "shadow_offset": Vector2(2, 1), "shadow_alpha": 0.5},
+	"starfish": {"texture": preload("res://assets/decor/starfish.png"), "anchor_y": 0.8, "collision": "none", "size": Vector2.ZERO, "shadow_scale": Vector2(0.36, 0.20), "shadow_offset": Vector2(1, 0), "shadow_alpha": 0.4},
+	"coral_red": {"texture": preload("res://assets/decor/coral_red.png"), "anchor_y": 0.95, "collision": "none", "size": Vector2.ZERO, "shadow_scale": Vector2(0.50, 0.26), "shadow_offset": Vector2(3, 0), "shadow_alpha": 0.5},
+	"coral_pink": {"texture": preload("res://assets/decor/coral_pink.png"), "anchor_y": 0.95, "collision": "none", "size": Vector2.ZERO, "shadow_scale": Vector2(0.44, 0.24), "shadow_offset": Vector2(3, 0), "shadow_alpha": 0.5},
+	"seaweed": {"texture": preload("res://assets/decor/seaweed.png"), "anchor_y": 0.95, "collision": "none", "size": Vector2.ZERO, "shadow_scale": Vector2(0.46, 0.22), "shadow_offset": Vector2(2, 0), "shadow_alpha": 0.45},
+	"driftwood": {"texture": preload("res://assets/decor/driftwood.png"), "anchor_y": 0.8, "collision": "capsule", "size": Vector2(96, 22), "shadow_scale": Vector2(0.92, 0.34), "shadow_offset": Vector2(4, 2), "shadow_alpha": 0.6},
+	"reef_a": {"texture": preload("res://assets/decor/reef_a.png"), "anchor_y": 0.78, "collision": "capsule", "size": Vector2(118, 44), "shadow_scale": Vector2(1.2, 0.5), "shadow_offset": Vector2(4, 2), "shadow_alpha": 0.35},
+	"reef_b": {"texture": preload("res://assets/decor/reef_b.png"), "anchor_y": 0.78, "collision": "capsule", "size": Vector2(104, 40), "shadow_scale": Vector2(1.0, 0.45), "shadow_offset": Vector2(4, 2), "shadow_alpha": 0.35},
+	"fruit_apple": {"texture": preload("res://assets/decor/fruit_apple.png"), "anchor_y": 0.9, "collision": "none", "size": Vector2.ZERO, "shadow_scale": Vector2(0.26, 0.18), "shadow_offset": Vector2(2, 0), "shadow_alpha": 0.55, "hangs": true},
+	"fruit_green_apple": {"texture": preload("res://assets/decor/fruit_green_apple.png"), "anchor_y": 0.9, "collision": "none", "size": Vector2.ZERO, "shadow_scale": Vector2(0.26, 0.18), "shadow_offset": Vector2(2, 0), "shadow_alpha": 0.55, "hangs": true},
+	"fruit_orange": {"texture": preload("res://assets/decor/fruit_orange.png"), "anchor_y": 0.9, "collision": "none", "size": Vector2.ZERO, "shadow_scale": Vector2(0.26, 0.18), "shadow_offset": Vector2(2, 0), "shadow_alpha": 0.55, "hangs": true},
+	"fruit_lemon": {"texture": preload("res://assets/decor/fruit_lemon.png"), "anchor_y": 0.9, "collision": "none", "size": Vector2.ZERO, "shadow_scale": Vector2(0.26, 0.18), "shadow_offset": Vector2(2, 0), "shadow_alpha": 0.55, "hangs": true},
+	"fruit_grape": {"texture": preload("res://assets/decor/fruit_grape.png"), "anchor_y": 0.94, "collision": "none", "size": Vector2.ZERO, "shadow_scale": Vector2(0.28, 0.18), "shadow_offset": Vector2(2, 0), "shadow_alpha": 0.5, "hangs": true},
+	"fruit_banana": {"texture": preload("res://assets/decor/fruit_banana.png"), "anchor_y": 0.92, "collision": "none", "size": Vector2.ZERO, "shadow_scale": Vector2(0.30, 0.18), "shadow_offset": Vector2(2, 0), "shadow_alpha": 0.5, "hangs": true},
 }
 
 var map_data: Dictionary = {}
@@ -128,6 +147,7 @@ var terrain := PackedByteArray()
 var blocks := PackedByteArray()
 var map_path := ""
 var prop_nodes := {}
+var building_nodes := {}
 var terrain_texture: ImageTexture
 var editing := false
 var editor_module: CanvasLayer
@@ -237,7 +257,7 @@ func _default_grass_variant(x: int, y: int) -> int:
 func rebuild(data: Dictionary, keep_player := false) -> void:
 	data = data.duplicate(true)
 	MAP.upgrade(data)
-	terrain = MAP.decode_grid(data.terrain, data.ground, MAP.Terrain.DIRT)
+	terrain = MAP.decode_grid(data.terrain, data.ground, MAP.Terrain.WATER)
 	blocks = MAP.decode_grid(data.blocks, data.ground, MAP.Block.MONSTER)
 	map_data = data
 	for id in prop_nodes.keys():
@@ -245,10 +265,15 @@ func rebuild(data: Dictionary, keep_player := false) -> void:
 	build_ground()
 	build_decals()
 	build_cliffs()
+	for id in building_nodes.keys():
+		remove_building(id)
 	for item in map_data.props:
 		add_prop(item)
+	for item in map_data.buildings:
+		add_building(item)
 	build_fences()
 	build_blocks()
+	build_water()
 	build_bounds()
 	if not keep_player:
 		player.position = Vector2(map_data.playerSpawn.x, map_data.playerSpawn.y)
@@ -309,31 +334,41 @@ func build_cliffs() -> void:
 
 func add_prop(item: Dictionary) -> void:
 	var prop: StaticBody2D = PROP.instantiate()
-	prop.position = Vector2(item.x, item.y)
 	prop.name = str(item.id)
 	var cfg: Dictionary = PROP_CONFIG[item.type]
 	var tex: Texture2D = cfg.texture
+	var size := float(item.get("scale", 1.0))
+	var at := Vector2(item.x, item.y)
+	var host := find_host(item)
+	var layer: String = item.get("layer", "auto")
+	# Something hung on a tree or house sorts just in front of it, so whoever
+	# walks in front of the tree still covers the fruit.
+	var sort_y: float = float(host.y) + 0.5 if not host.is_empty() else at.y
+	prop.position = Vector2(at.x, sort_y)
+	prop.z_index = {"auto": 0, "front": 5, "ground": -1}[layer]
 	var sprite: Sprite2D = prop.get_node("Sprite2D")
 	sprite.texture = tex
-	var anchor_y: float = cfg.anchor_y
-	sprite.offset = Vector2(0.0, -float(tex.get_height()) * (anchor_y - 0.5))
+	sprite.scale = Vector2.ONE * size
+	sprite.flip_h = item.get("flip", false)
+	sprite.position.y = at.y - sort_y
+	sprite.offset = Vector2(0.0, -float(tex.get_height()) * (float(cfg.anchor_y) - 0.5))
 
 	var collider: CollisionShape2D = prop.get_node("CollisionShape2D")
-	if cfg.collision == "none" or not item.get("block", true):
+	if cfg.collision == "none" or not item.get("block", true) or not host.is_empty():
 		collider.disabled = true
 		collider.shape = null
 		prop.collision_layer = 0
 		prop.collision_mask = 0
 	elif cfg.collision == "capsule":
 		var cap := CapsuleShape2D.new()
-		var sz: Vector2 = cfg.size
+		var sz: Vector2 = cfg.size * size
 		cap.radius = sz.y * 0.5
 		cap.height = sz.x
 		collider.shape = cap
 		collider.rotation = PI * 0.5
 	else:
 		var rect_shape := RectangleShape2D.new()
-		rect_shape.size = cfg.size
+		rect_shape.size = cfg.size * size
 		collider.shape = rect_shape
 	entities.add_child(prop)
 
@@ -341,11 +376,42 @@ func add_prop(item: Dictionary) -> void:
 	var shadow := Sprite2D.new()
 	shadow.name = str(item.id) + "_shadow"
 	shadow.texture = SHADOW_TEX
-	shadow.position = Vector2(item.x, item.y) + cfg.shadow_offset
-	shadow.scale = cfg.shadow_scale
+	shadow.position = at + cfg.shadow_offset * size
+	shadow.scale = cfg.shadow_scale * size
 	shadow.modulate = Color(1.0, 1.0, 1.0, cfg.shadow_alpha)
+	shadow.visible = host.is_empty() and layer != "front"
 	shadows_layer.add_child(shadow)
 	prop_nodes[item.id] = [prop, shadow]
+
+## The tree or building an item hangs on, or {} when it stands on its own.
+func find_host(item: Dictionary) -> Dictionary:
+	var id: String = item.get("on", "")
+	if not id.is_empty():
+		for group in ["props", "buildings"]:
+			for other in map_data[group]:
+				if other.id == id:
+					return other
+	return {}
+
+func add_building(item: Dictionary) -> void:
+	var node := StaticBody2D.new()
+	node.set_script(BUILDING)
+	entities.add_child(node)
+	node.setup(item)
+	var shadow := Sprite2D.new()
+	shadow.texture = SHADOW_TEX
+	var box := BUILDING.footprint(item)
+	shadow.position = Vector2(item.x, item.y) + Vector2(16, -box.size.y * 0.25)
+	shadow.scale = Vector2((box.size.x + 90.0) / 128.0, (box.size.y * 0.9 + 40.0) / 64.0)
+	shadow.modulate.a = 0.8
+	shadows_layer.add_child(shadow)
+	building_nodes[item.id] = [node, shadow]
+
+func remove_building(id: String) -> void:
+	for node in building_nodes.get(id, []):
+		node.get_parent().remove_child(node)
+		node.queue_free()
+	building_nodes.erase(id)
 
 func remove_prop(id: String) -> void:
 	for node in prop_nodes.get(id, []):
@@ -403,18 +469,26 @@ static func fence_rect(item: Dictionary) -> Rect2:
 func build_blocks() -> void:
 	for kind in BLOCK_LAYERS:
 		var body := fresh_body("Block%d" % kind, BLOCK_LAYERS[kind])
-		for rect in block_rects(kind):
+		for rect in block_rects(kind, blocks):
 			add_rect(body, Rect2(Vector2(rect.position) * MAP.CELL, Vector2(rect.size) * MAP.CELL))
 
-## Covers the painted cells of one kind with merged row runs.
-func block_rects(kind: int) -> Array[Rect2i]:
+## Sea stops everyone unless the map says it can be waded through.
+func build_water() -> void:
+	var body := fresh_body("Water")
+	if not map_data.get("waterBlocks", true):
+		return
+	for rect in block_rects(MAP.Terrain.WATER, terrain):
+		add_rect(body, Rect2(Vector2(rect.position) * MAP.CELL, Vector2(rect.size) * MAP.CELL))
+
+## Covers the cells holding one value with merged row runs.
+func block_rects(kind: int, cells: PackedByteArray) -> Array[Rect2i]:
 	var done: Array[Rect2i] = []
-	if not blocks.has(kind):
+	if not cells.has(kind):
 		return done
 	var size := MAP.grid_size(map_data.ground)
 	var open := {}
 	for y in size.y:
-		var row := blocks.slice(y * size.x, (y + 1) * size.x)
+		var row := cells.slice(y * size.x, (y + 1) * size.x)
 		var next := {}
 		var x := row.find(kind)
 		while x >= 0:

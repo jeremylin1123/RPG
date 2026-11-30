@@ -48,7 +48,7 @@ func run() -> void:
 	check(world.ground.get_used_cells().size() == int(data.ground.width * data.ground.height), "ground count")
 	check(world.decals_layer.get_child_count() == data.get("decals", []).size(), "decal count")
 	check(world.cliff_layer.get_used_cells().size() == data.get("cliffs", []).size(), "cliff count")
-	check(world.shadows_layer.get_child_count() == data.props.size(), "separate non-Y-sorted prop shadow count")
+	check(world.shadows_layer.get_child_count() == data.props.size() + data.buildings.size(), "separate non-Y-sorted prop shadow count")
 	check(world.ground.z_index < world.decals_layer.z_index and world.decals_layer.z_index < world.cliff_layer.z_index and world.cliff_layer.z_index < world.shadows_layer.z_index and world.shadows_layer.z_index < world.entities.z_index, "layer z-order")
 	check(world.get_node("Spawners").get_child_count() == data.spawners.size(), "spawner count")
 	check(world.terrain.size() == MAP.grid_size(data.ground).x * MAP.grid_size(data.ground).y, "terrain grid size")
@@ -56,12 +56,12 @@ func run() -> void:
 	var monster_count := 0
 	for s in data.spawners:
 		monster_count += int(s.maxCount)
-	check(world.entities.get_child_count() == data.props.size() + monster_count + 2, "entity count")
+	check(world.entities.get_child_count() == data.props.size() + data.buildings.size() + monster_count + 2, "entity count")
 	var props := 0
 	var monsters := 0
 	var decorative_no_collision := 0
 	for node in world.entities.get_children():
-		if node is StaticBody2D:
+		if node is StaticBody2D and not world.building_nodes.values().any(func(n): return n[0] == node):
 			props += 1
 			if node.collision_layer == 0 and node.get_node("CollisionShape2D").disabled:
 				decorative_no_collision += 1
@@ -112,7 +112,7 @@ func run() -> void:
 			for x in range(40, 100):
 				world.blocks[y * row + x] = kind
 		world.build_blocks()
-		check(world.block_rects(kind).size() == 1, "painted cells merge")
+		check(world.block_rects(kind, world.blocks).size() == 1, "painted cells merge")
 		var y_end: float = await walked(world, Vector2(1000, 920), "move_down")
 		check((y_end < 955.0) == (kind != MAP.Block.MONSTER), "player against block kind %d" % kind)
 		var slime = load("res://scenes/Monster.tscn").instantiate()
@@ -245,6 +245,7 @@ func check_editor(world: Node2D, editor: CanvasLayer) -> void:
 	editor.edit_selected("block", true)
 	check(world.prop_nodes[world.map_data.props[0].id][0].collision_layer == 1, "inspector turns blocking on")
 
+	check_buildings_and_sea(world, editor)
 	var fences: int = world.map_data.fences.size()
 	editor.resize_map(26, 18, true, MAP.Terrain.GRASS)
 	check(world.map_data.ground.width == 26 and is_equal_approx(world.map_data.props[0].x, 1000.0 + 3 * 128), "centred resize shifts contents")
@@ -255,9 +256,78 @@ func check_editor(world: Node2D, editor: CanvasLayer) -> void:
 	editor.write_map("user://verify_tmp.json")
 	check(not editor.dirty, "saving clears the unsaved mark")
 	var saved := MAP.read("user://verify_tmp.json")
-	check(saved.has("data") and MAP.decode_grid(saved.data.terrain, saved.data.ground, 2) == world.terrain, "saved terrain matches")
+	check(saved.has("data") and MAP.decode_grid(saved.data.terrain, saved.data.ground, MAP.Terrain.WATER) == world.terrain, "saved terrain matches")
 	check(world.load_map("user://verify_tmp.json") == "" and world.map_data.fences.size() == fences, "saved map loads")
 	var random: Dictionary = load("res://editor_tools/map_generator.gd").meadow(30, 20, 5)
 	check(MAP.validate(random).is_empty() and random.props.size() > 20, "random map is valid")
 	check(MAP.serialize(random) == MAP.serialize(load("res://editor_tools/map_generator.gd").meadow(30, 20, 5)), "same seed, same map")
 	await process_frame
+
+func click(editor: CanvasLayer, at: Vector2) -> void:
+	editor.begin_stroke(at, false)
+	editor.end_stroke()
+
+func check_buildings_and_sea(world: Node2D, editor: CanvasLayer) -> void:
+	var before: int = world.map_data.props.size()
+	editor.choose("cabin")
+	check(not editor.building_panel.visible, "building panel stays away until a building is selected")
+	click(editor, Vector2(800, 1000))
+	var house: Dictionary = world.map_data.buildings[0]
+	check(editor.building_panel.visible and editor.tool.id == "select", "placing a house selects it for editing")
+	check(world.building_nodes[house.id][0].get_child(0) is CollisionShape2D, "house blocks by default")
+	editor.edit_building("roofColor", "4a6a9c")
+	check(house.roofColor == "4a6a9c", "roof colour")
+	var window_x: float = house.parts[2].x
+	editor.edit_building("width", 704.0)
+	check(is_equal_approx(house.parts[2].x, window_x * 2.0), "windows spread with the width")
+	var chimney_y: float = house.parts[3].y
+	editor.edit_building("wallHeight", 184.0)
+	check(is_equal_approx(house.parts[3].y, chimney_y - 40.0) and house.parts[1].y > -184.0, "roof parts rise with the wall")
+	editor.add_part("window_round")
+	check(house.parts.size() == 5 and editor.part_index == 4, "added window is selected")
+	var part: Dictionary = house.parts[4]
+	var grip := Vector2(part.x + house.x, part.y + house.y)
+	editor.choose("select")
+	editor.select_at(grip)
+	check(editor.selected_part() == part, "click picks the part")
+	drag(editor, [grip, grip + Vector2(30, 0), grip + Vector2(60, -8)])
+	check(is_equal_approx(house.parts[4].x, grip.x + 60 - house.x), "part moves on its own")
+	editor.edit_building("scale", 1.5)
+	check(is_equal_approx(house.parts[4].scale, 1.5), "part size")
+	editor.delete_selected()
+	check(house.parts.size() == 4 and world.map_data.buildings.size() == 1, "delete removes only the part")
+	editor.select({}, "")
+	check(not editor.building_panel.visible, "building panel closes")
+
+	editor.choose("tree")
+	click(editor, Vector2(300, 1000))
+	var tree: Dictionary = world.map_data.props[-1]
+	editor.choose("fruit_apple")
+	click(editor, Vector2(290, 820))
+	var apple: Dictionary = world.map_data.props[-1]
+	check(apple.get("on") == tree.id, "fruit hangs on the tree it is placed over")
+	check(world.prop_nodes[apple.id][0].position.y > world.prop_nodes[tree.id][0].position.y, "fruit sorts in front of its tree")
+	check(not world.prop_nodes[apple.id][1].visible, "hanging fruit has no ground shadow")
+	click(editor, Vector2(500, 1100))
+	check(not world.map_data.props[-1].has("on"), "fruit may also lie anywhere")
+	editor.select(world.map_data.props[-1], "props")
+	editor.edit_selected("layer", "front")
+	check(world.prop_nodes[editor.selected.id][0].z_index == 5, "layer choice")
+	editor.select(tree, "props")
+	editor.remove_object("props", tree)
+	check(world.map_data.props.size() == before + 1, "removing a tree takes its fruit along")
+
+	editor.choose("water")
+	drag(editor, [Vector2(200, 1200), Vector2(1400, 1200)])
+	check(world.terrain.count(MAP.Terrain.WATER) > 300, "sea brush")
+	check(world.get_node("Collisions/Water").get_child_count() > 0, "sea blocks by default")
+	editor.set_water_blocks(false)
+	check(world.get_node("Collisions/Water").get_child_count() == 0, "sea blocking can be turned off")
+	editor.set_water_blocks(true)
+	drag(editor, [Vector2(200, 1200), Vector2(1400, 1200)], true)
+	check(world.terrain.count(MAP.Terrain.WATER) == 0, "right drag drains the sea")
+	var bad: Dictionary = world.export_data()
+	bad.buildings[0].roofColor = "not a colour"
+	check(not MAP.validate(bad).is_empty(), "bad building rejected")
+	var coast: Dictionary = load("res://editor_tools/map_generator.gd").meadow(30, 22, 9, true)
+	check(MAP.validate(coast).is_empty() and MAP.decode_grid(coast.terrain, coast.ground, MAP.Terrain.WATER).count(MAP.Terrain.WATER) > 2000, "random coast")

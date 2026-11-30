@@ -1,0 +1,2466 @@
+{
+	"blocks": {
+		"cell": 16,
+		"data": "eJztwQENAAAAwqD3T20PBxQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwKcBmA8AAQ=="
+	},
+	"buildings": [],
+	"cliffs": [
+		{
+			"id": "cliff_1",
+			"type": "cliff_left",
+			"x": 14,
+			"y": 7
+		},
+		{
+			"id": "cliff_2",
+			"type": "cliff_mid",
+			"x": 15,
+			"y": 7
+		},
+		{
+			"id": "cliff_3",
+			"type": "cliff_mid",
+			"x": 16,
+			"y": 7
+		},
+		{
+			"id": "cliff_4",
+			"type": "cliff_right",
+			"x": 17,
+			"y": 7
+		},
+		{
+			"id": "cliff_5",
+			"type": "cliff_left",
+			"x": 30,
+			"y": 15
+		},
+		{
+			"id": "cliff_6",
+			"type": "cliff_mid",
+			"x": 31,
+			"y": 15
+		},
+		{
+			"id": "cliff_7",
+			"type": "cliff_mid",
+			"x": 32,
+			"y": 15
+		},
+		{
+			"id": "cliff_8",
+			"type": "cliff_mid",
+			"x": 33,
+			"y": 15
+		},
+		{
+			"id": "cliff_9",
+			"type": "cliff_right",
+			"x": 34,
+			"y": 15
+		},
+		{
+			"id": "cliff_10",
+			"type": "cliff_left",
+			"x": 34,
+			"y": 21
+		},
+		{
+			"id": "cliff_11",
+			"type": "cliff_mid",
+			"x": 35,
+			"y": 21
+		},
+		{
+			"id": "cliff_12",
+			"type": "cliff_right",
+			"x": 36,
+			"y": 21
+		},
+		{
+			"id": "cliff_13",
+			"type": "cliff_left",
+			"x": 11,
+			"y": 20
+		},
+		{
+			"id": "cliff_14",
+			"type": "cliff_mid",
+			"x": 12,
+			"y": 20
+		},
+		{
+			"id": "cliff_15",
+			"type": "cliff_mid",
+			"x": 13,
+			"y": 20
+		},
+		{
+			"id": "cliff_16",
+			"type": "cliff_right",
+			"x": 14,
+			"y": 20
+		},
+		{
+			"id": "cliff_17",
+			"type": "cliff_left",
+			"x": 24,
+			"y": 20
+		},
+		{
+			"id": "cliff_18",
+			"type": "cliff_mid",
+			"x": 25,
+			"y": 20
+		},
+		{
+			"id": "cliff_19",
+			"type": "cliff_mid",
+			"x": 26,
+			"y": 20
+		},
+		{
+			"id": "cliff_20",
+			"type": "cliff_right",
+			"x": 27,
+			"y": 20
+		},
+		{
+			"id": "cliff_21",
+			"type": "cliff_left",
+			"x": 14,
+			"y": 3
+		},
+		{
+			"id": "cliff_22",
+			"type": "cliff_mid",
+			"x": 15,
+			"y": 3
+		},
+		{
+			"id": "cliff_23",
+			"type": "cliff_right",
+			"x": 16,
+			"y": 3
+		},
+		{
+			"id": "cliff_24",
+			"type": "cliff_left",
+			"x": 42,
+			"y": 6
+		},
+		{
+			"id": "cliff_25",
+			"type": "cliff_mid",
+			"x": 43,
+			"y": 6
+		},
+		{
+			"id": "cliff_26",
+			"type": "cliff_mid",
+			"x": 44,
+			"y": 6
+		},
+		{
+			"id": "cliff_27",
+			"type": "cliff_mid",
+			"x": 45,
+			"y": 6
+		},
+		{
+			"id": "cliff_28",
+			"type": "cliff_right",
+			"x": 46,
+			"y": 6
+		},
+		{
+			"id": "cliff_29",
+			"type": "cliff_left",
+			"x": 42,
+			"y": 4
+		},
+		{
+			"id": "cliff_30",
+			"type": "cliff_mid",
+			"x": 43,
+			"y": 4
+		},
+		{
+			"id": "cliff_31",
+			"type": "cliff_mid",
+			"x": 44,
+			"y": 4
+		},
+		{
+			"id": "cliff_32",
+			"type": "cliff_right",
+			"x": 45,
+			"y": 4
+		}
+	],
+	"collisions": [],
+	"decals": [],
+	"fences": [
+		{
+			"dir": "h",
+			"x": 7,
+			"y": 29
+		},
+		{
+			"dir": "h",
+			"x": 7,
+			"y": 33
+		},
+		{
+			"dir": "h",
+			"x": 8,
+			"y": 29
+		},
+		{
+			"dir": "h",
+			"x": 8,
+			"y": 33
+		},
+		{
+			"dir": "h",
+			"x": 9,
+			"y": 29
+		},
+		{
+			"dir": "h",
+			"x": 9,
+			"y": 33
+		},
+		{
+			"dir": "h",
+			"x": 10,
+			"y": 29
+		},
+		{
+			"dir": "h",
+			"x": 11,
+			"y": 29
+		},
+		{
+			"dir": "v",
+			"x": 7,
+			"y": 29
+		},
+		{
+			"dir": "v",
+			"x": 12,
+			"y": 29
+		},
+		{
+			"dir": "v",
+			"x": 7,
+			"y": 30
+		},
+		{
+			"dir": "v",
+			"x": 12,
+			"y": 30
+		},
+		{
+			"dir": "v",
+			"x": 7,
+			"y": 31
+		},
+		{
+			"dir": "v",
+			"x": 12,
+			"y": 31
+		},
+		{
+			"dir": "v",
+			"x": 7,
+			"y": 32
+		},
+		{
+			"dir": "v",
+			"x": 12,
+			"y": 32
+		},
+		{
+			"dir": "h",
+			"x": 24,
+			"y": 22
+		},
+		{
+			"dir": "h",
+			"x": 24,
+			"y": 26
+		},
+		{
+			"dir": "h",
+			"x": 25,
+			"y": 22
+		},
+		{
+			"dir": "h",
+			"x": 25,
+			"y": 26
+		},
+		{
+			"dir": "h",
+			"x": 26,
+			"y": 22
+		},
+		{
+			"dir": "h",
+			"x": 26,
+			"y": 26
+		},
+		{
+			"dir": "h",
+			"x": 27,
+			"y": 22
+		},
+		{
+			"dir": "h",
+			"x": 28,
+			"y": 22
+		},
+		{
+			"dir": "v",
+			"x": 24,
+			"y": 22
+		},
+		{
+			"dir": "v",
+			"x": 29,
+			"y": 22
+		},
+		{
+			"dir": "v",
+			"x": 24,
+			"y": 23
+		},
+		{
+			"dir": "v",
+			"x": 29,
+			"y": 23
+		},
+		{
+			"dir": "v",
+			"x": 24,
+			"y": 24
+		},
+		{
+			"dir": "v",
+			"x": 29,
+			"y": 24
+		},
+		{
+			"dir": "v",
+			"x": 24,
+			"y": 25
+		},
+		{
+			"dir": "v",
+			"x": 29,
+			"y": 25
+		},
+		{
+			"dir": "h",
+			"x": 33,
+			"y": 35
+		},
+		{
+			"dir": "h",
+			"x": 33,
+			"y": 39
+		},
+		{
+			"dir": "h",
+			"x": 34,
+			"y": 35
+		},
+		{
+			"dir": "h",
+			"x": 34,
+			"y": 39
+		},
+		{
+			"dir": "h",
+			"x": 35,
+			"y": 35
+		},
+		{
+			"dir": "h",
+			"x": 35,
+			"y": 39
+		},
+		{
+			"dir": "h",
+			"x": 36,
+			"y": 35
+		},
+		{
+			"dir": "h",
+			"x": 37,
+			"y": 35
+		},
+		{
+			"dir": "v",
+			"x": 33,
+			"y": 35
+		},
+		{
+			"dir": "v",
+			"x": 38,
+			"y": 35
+		},
+		{
+			"dir": "v",
+			"x": 33,
+			"y": 36
+		},
+		{
+			"dir": "v",
+			"x": 38,
+			"y": 36
+		},
+		{
+			"dir": "v",
+			"x": 33,
+			"y": 37
+		},
+		{
+			"dir": "v",
+			"x": 38,
+			"y": 37
+		},
+		{
+			"dir": "v",
+			"x": 33,
+			"y": 38
+		},
+		{
+			"dir": "v",
+			"x": 38,
+			"y": 38
+		},
+		{
+			"dir": "h",
+			"x": 38,
+			"y": 25
+		},
+		{
+			"dir": "h",
+			"x": 38,
+			"y": 29
+		},
+		{
+			"dir": "h",
+			"x": 39,
+			"y": 25
+		},
+		{
+			"dir": "h",
+			"x": 40,
+			"y": 25
+		},
+		{
+			"dir": "h",
+			"x": 41,
+			"y": 25
+		},
+		{
+			"dir": "h",
+			"x": 41,
+			"y": 29
+		},
+		{
+			"dir": "h",
+			"x": 42,
+			"y": 25
+		},
+		{
+			"dir": "h",
+			"x": 42,
+			"y": 29
+		},
+		{
+			"dir": "h",
+			"x": 43,
+			"y": 25
+		},
+		{
+			"dir": "h",
+			"x": 43,
+			"y": 29
+		},
+		{
+			"dir": "v",
+			"x": 38,
+			"y": 25
+		},
+		{
+			"dir": "v",
+			"x": 44,
+			"y": 25
+		},
+		{
+			"dir": "v",
+			"x": 38,
+			"y": 26
+		},
+		{
+			"dir": "v",
+			"x": 44,
+			"y": 26
+		},
+		{
+			"dir": "v",
+			"x": 38,
+			"y": 27
+		},
+		{
+			"dir": "v",
+			"x": 44,
+			"y": 27
+		},
+		{
+			"dir": "v",
+			"x": 38,
+			"y": 28
+		},
+		{
+			"dir": "v",
+			"x": 44,
+			"y": 28
+		},
+		{
+			"dir": "h",
+			"x": 69,
+			"y": 15
+		},
+		{
+			"dir": "h",
+			"x": 69,
+			"y": 18
+		},
+		{
+			"dir": "h",
+			"x": 70,
+			"y": 15
+		},
+		{
+			"dir": "h",
+			"x": 71,
+			"y": 15
+		},
+		{
+			"dir": "h",
+			"x": 72,
+			"y": 15
+		},
+		{
+			"dir": "h",
+			"x": 72,
+			"y": 18
+		},
+		{
+			"dir": "h",
+			"x": 73,
+			"y": 15
+		},
+		{
+			"dir": "h",
+			"x": 73,
+			"y": 18
+		},
+		{
+			"dir": "v",
+			"x": 69,
+			"y": 15
+		},
+		{
+			"dir": "v",
+			"x": 74,
+			"y": 15
+		},
+		{
+			"dir": "v",
+			"x": 69,
+			"y": 16
+		},
+		{
+			"dir": "v",
+			"x": 74,
+			"y": 16
+		},
+		{
+			"dir": "v",
+			"x": 69,
+			"y": 17
+		},
+		{
+			"dir": "v",
+			"x": 74,
+			"y": 17
+		},
+		{
+			"dir": "h",
+			"x": 78,
+			"y": 42
+		},
+		{
+			"dir": "h",
+			"x": 78,
+			"y": 45
+		},
+		{
+			"dir": "h",
+			"x": 79,
+			"y": 42
+		},
+		{
+			"dir": "h",
+			"x": 79,
+			"y": 45
+		},
+		{
+			"dir": "h",
+			"x": 80,
+			"y": 42
+		},
+		{
+			"dir": "h",
+			"x": 80,
+			"y": 45
+		},
+		{
+			"dir": "h",
+			"x": 81,
+			"y": 42
+		},
+		{
+			"dir": "h",
+			"x": 82,
+			"y": 42
+		},
+		{
+			"dir": "h",
+			"x": 83,
+			"y": 42
+		},
+		{
+			"dir": "h",
+			"x": 83,
+			"y": 45
+		},
+		{
+			"dir": "v",
+			"x": 78,
+			"y": 42
+		},
+		{
+			"dir": "v",
+			"x": 84,
+			"y": 42
+		},
+		{
+			"dir": "v",
+			"x": 78,
+			"y": 43
+		},
+		{
+			"dir": "v",
+			"x": 84,
+			"y": 43
+		},
+		{
+			"dir": "v",
+			"x": 78,
+			"y": 44
+		},
+		{
+			"dir": "v",
+			"x": 84,
+			"y": 44
+		},
+		{
+			"dir": "h",
+			"x": 87,
+			"y": 28
+		},
+		{
+			"dir": "h",
+			"x": 87,
+			"y": 32
+		},
+		{
+			"dir": "h",
+			"x": 88,
+			"y": 28
+		},
+		{
+			"dir": "h",
+			"x": 88,
+			"y": 32
+		},
+		{
+			"dir": "h",
+			"x": 89,
+			"y": 28
+		},
+		{
+			"dir": "h",
+			"x": 90,
+			"y": 28
+		},
+		{
+			"dir": "h",
+			"x": 91,
+			"y": 28
+		},
+		{
+			"dir": "h",
+			"x": 91,
+			"y": 32
+		},
+		{
+			"dir": "h",
+			"x": 92,
+			"y": 28
+		},
+		{
+			"dir": "h",
+			"x": 92,
+			"y": 32
+		},
+		{
+			"dir": "v",
+			"x": 87,
+			"y": 28
+		},
+		{
+			"dir": "v",
+			"x": 93,
+			"y": 28
+		},
+		{
+			"dir": "v",
+			"x": 87,
+			"y": 29
+		},
+		{
+			"dir": "v",
+			"x": 93,
+			"y": 29
+		},
+		{
+			"dir": "v",
+			"x": 87,
+			"y": 30
+		},
+		{
+			"dir": "v",
+			"x": 93,
+			"y": 30
+		},
+		{
+			"dir": "v",
+			"x": 87,
+			"y": 31
+		},
+		{
+			"dir": "v",
+			"x": 93,
+			"y": 31
+		}
+	],
+	"ground": {
+		"defaultTile": 0,
+		"height": 34,
+		"tileSize": 128,
+		"width": 48
+	},
+	"playerSpawn": {
+		"x": 3745.0,
+		"y": 2380.0
+	},
+	"props": [
+		{
+			"id": "prop_44",
+			"type": "tree",
+			"x": 5198.0,
+			"y": 116.0
+		},
+		{
+			"id": "prop_45",
+			"type": "tree_b",
+			"x": 64.0,
+			"y": 1322.0
+		},
+		{
+			"id": "prop_46",
+			"type": "tree",
+			"x": 860.0,
+			"y": 280.0
+		},
+		{
+			"id": "prop_47",
+			"type": "tree_b",
+			"x": 5906.0,
+			"y": 357.0
+		},
+		{
+			"id": "prop_48",
+			"type": "tree",
+			"x": 3810.0,
+			"y": 1373.0
+		},
+		{
+			"id": "prop_49",
+			"type": "tree_b",
+			"x": 96.0,
+			"y": 2256.0
+		},
+		{
+			"id": "prop_50",
+			"type": "tree_b",
+			"x": 5164.0,
+			"y": 1675.0
+		},
+		{
+			"id": "prop_51",
+			"type": "tree_b",
+			"x": 5450.0,
+			"y": 37.0
+		},
+		{
+			"id": "prop_52",
+			"type": "tree_b",
+			"x": 63.0,
+			"y": 2497.0
+		},
+		{
+			"id": "prop_53",
+			"type": "tree_b",
+			"x": 2359.0,
+			"y": 94.0
+		},
+		{
+			"id": "prop_54",
+			"type": "tree",
+			"x": 2667.0,
+			"y": 82.0
+		},
+		{
+			"id": "prop_55",
+			"type": "tree",
+			"x": 1887.0,
+			"y": 45.0
+		},
+		{
+			"id": "prop_56",
+			"type": "tree_b",
+			"x": 3521.0,
+			"y": 1204.0
+		},
+		{
+			"id": "prop_57",
+			"type": "tree_b",
+			"x": 3757.0,
+			"y": 252.0
+		},
+		{
+			"id": "prop_58",
+			"type": "tree",
+			"x": 1297.0,
+			"y": 1340.0
+		},
+		{
+			"id": "prop_59",
+			"type": "tree",
+			"x": 2197.0,
+			"y": 187.0
+		},
+		{
+			"id": "prop_60",
+			"type": "tree",
+			"x": 5888.0,
+			"y": 2829.0
+		},
+		{
+			"id": "prop_61",
+			"type": "tree",
+			"x": 2619.0,
+			"y": 2303.0
+		},
+		{
+			"id": "prop_62",
+			"type": "tree",
+			"x": 4573.0,
+			"y": 96.0
+		},
+		{
+			"id": "prop_63",
+			"type": "tree",
+			"x": 2670.0,
+			"y": 2817.0
+		},
+		{
+			"id": "prop_64",
+			"type": "tree",
+			"x": 351.0,
+			"y": 2750.0
+		},
+		{
+			"id": "prop_65",
+			"type": "tree_b",
+			"x": 4963.0,
+			"y": 87.0
+		},
+		{
+			"id": "prop_66",
+			"type": "tree_b",
+			"x": 2699.0,
+			"y": 340.0
+		},
+		{
+			"id": "prop_67",
+			"type": "tree_b",
+			"x": 152.0,
+			"y": 2888.0
+		},
+		{
+			"id": "prop_68",
+			"type": "tree",
+			"x": 302.0,
+			"y": 2544.0
+		},
+		{
+			"id": "prop_69",
+			"type": "tree_b",
+			"x": 1056.0,
+			"y": 2153.0
+		},
+		{
+			"id": "prop_70",
+			"type": "tree_b",
+			"x": 1398.0,
+			"y": 1470.0
+		},
+		{
+			"id": "prop_71",
+			"type": "tree_b",
+			"x": 2056.0,
+			"y": 168.0
+		},
+		{
+			"id": "prop_72",
+			"type": "tree_b",
+			"x": 113.0,
+			"y": 852.0
+		},
+		{
+			"id": "prop_73",
+			"type": "tree",
+			"x": 4994.0,
+			"y": 1135.0
+		},
+		{
+			"id": "prop_74",
+			"type": "tree",
+			"x": 444.0,
+			"y": 2480.0
+		},
+		{
+			"id": "prop_75",
+			"type": "tree",
+			"x": 2898.0,
+			"y": 94.0
+		},
+		{
+			"id": "prop_76",
+			"type": "tree_b",
+			"x": 5669.0,
+			"y": 2763.0
+		},
+		{
+			"id": "prop_77",
+			"type": "tree_b",
+			"x": 5596.0,
+			"y": 74.0
+		},
+		{
+			"id": "prop_78",
+			"type": "tree_b",
+			"x": 573.0,
+			"y": 90.0
+		},
+		{
+			"id": "prop_79",
+			"type": "tree",
+			"x": 1117.0,
+			"y": 72.0
+		},
+		{
+			"id": "prop_80",
+			"type": "tree_b",
+			"x": 2842.0,
+			"y": 2856.0
+		},
+		{
+			"id": "prop_81",
+			"type": "tree",
+			"x": 379.0,
+			"y": 98.0
+		},
+		{
+			"id": "prop_82",
+			"type": "tree",
+			"x": 410.0,
+			"y": 1763.0
+		},
+		{
+			"id": "prop_83",
+			"type": "tree_b",
+			"x": 129.0,
+			"y": 1051.0
+		},
+		{
+			"id": "prop_84",
+			"type": "tree",
+			"x": 5323.0,
+			"y": 199.0
+		},
+		{
+			"id": "prop_85",
+			"type": "tree_b",
+			"x": 730.0,
+			"y": 194.0
+		},
+		{
+			"id": "prop_86",
+			"type": "tree",
+			"x": 4819.0,
+			"y": 176.0
+		},
+		{
+			"id": "prop_87",
+			"type": "tree",
+			"x": 3160.0,
+			"y": 137.0
+		},
+		{
+			"id": "prop_88",
+			"type": "tree",
+			"x": 159.0,
+			"y": 686.0
+		},
+		{
+			"id": "prop_89",
+			"type": "tree",
+			"x": 3521.0,
+			"y": 233.0
+		},
+		{
+			"id": "prop_90",
+			"type": "tree",
+			"x": 6091.0,
+			"y": 1927.0
+		},
+		{
+			"id": "prop_91",
+			"type": "tree_b",
+			"x": 6096.0,
+			"y": 2795.0
+		},
+		{
+			"id": "prop_92",
+			"type": "tree",
+			"x": 1181.0,
+			"y": 2780.0
+		},
+		{
+			"id": "prop_93",
+			"type": "tree",
+			"x": 89.0,
+			"y": 82.0
+		},
+		{
+			"id": "prop_94",
+			"type": "tree",
+			"x": 2997.0,
+			"y": 304.0
+		},
+		{
+			"id": "prop_95",
+			"type": "tree",
+			"x": 6109.0,
+			"y": 2111.0
+		},
+		{
+			"id": "prop_96",
+			"type": "tree_b",
+			"x": 929.0,
+			"y": 77.0
+		},
+		{
+			"id": "prop_97",
+			"type": "tree",
+			"x": 5362.0,
+			"y": 350.0
+		},
+		{
+			"id": "prop_98",
+			"type": "tree_b",
+			"x": 237.0,
+			"y": 2230.0
+		},
+		{
+			"id": "prop_99",
+			"type": "tree",
+			"x": 6111.0,
+			"y": 1265.0
+		},
+		{
+			"id": "prop_100",
+			"type": "tree_b",
+			"x": 5552.0,
+			"y": 2598.0
+		},
+		{
+			"id": "prop_101",
+			"type": "tree",
+			"x": 1104.0,
+			"y": 1635.0
+		},
+		{
+			"id": "prop_102",
+			"type": "tree_b",
+			"x": 1513.0,
+			"y": 41.0
+		},
+		{
+			"id": "prop_103",
+			"type": "tree_b",
+			"x": 3814.0,
+			"y": 1122.0
+		},
+		{
+			"id": "prop_104",
+			"type": "tree_b",
+			"x": 2950.0,
+			"y": 2659.0
+		},
+		{
+			"id": "prop_105",
+			"type": "tree_b",
+			"x": 1621.0,
+			"y": 221.0
+		},
+		{
+			"id": "prop_106",
+			"type": "tree_b",
+			"x": 2387.0,
+			"y": 735.0
+		},
+		{
+			"id": "prop_107",
+			"type": "tree_b",
+			"x": 133.0,
+			"y": 227.0
+		},
+		{
+			"id": "prop_108",
+			"type": "tree",
+			"x": 3022.0,
+			"y": 2254.0
+		},
+		{
+			"id": "prop_109",
+			"type": "tree",
+			"x": 3438.0,
+			"y": 1038.0
+		},
+		{
+			"id": "prop_110",
+			"type": "tree",
+			"x": 300.0,
+			"y": 1953.0
+		},
+		{
+			"id": "prop_111",
+			"type": "tree",
+			"x": 2965.0,
+			"y": 671.0
+		},
+		{
+			"id": "prop_112",
+			"type": "tree_b",
+			"x": 4622.0,
+			"y": 1855.0
+		},
+		{
+			"id": "prop_113",
+			"type": "tree_b",
+			"x": 1348.0,
+			"y": 385.0
+		},
+		{
+			"id": "prop_114",
+			"type": "tree_b",
+			"x": 6085.0,
+			"y": 2392.0
+		},
+		{
+			"id": "prop_115",
+			"type": "tree_b",
+			"x": 62.0,
+			"y": 453.0
+		},
+		{
+			"id": "prop_116",
+			"type": "tree_b",
+			"x": 5830.0,
+			"y": 131.0
+		},
+		{
+			"id": "prop_117",
+			"type": "tree",
+			"x": 3034.0,
+			"y": 37.0
+		},
+		{
+			"id": "prop_118",
+			"type": "tree_b",
+			"x": 5114.0,
+			"y": 507.0
+		},
+		{
+			"id": "prop_119",
+			"type": "tree_b",
+			"x": 3183.0,
+			"y": 2147.0
+		},
+		{
+			"id": "prop_120",
+			"type": "tree_b",
+			"x": 3391.0,
+			"y": 2991.0
+		},
+		{
+			"id": "prop_121",
+			"type": "tree",
+			"x": 5015.0,
+			"y": 1341.0
+		},
+		{
+			"id": "prop_122",
+			"type": "tree",
+			"x": 215.0,
+			"y": 2398.0
+		},
+		{
+			"id": "prop_123",
+			"type": "tree",
+			"x": 1403.0,
+			"y": 179.0
+		},
+		{
+			"id": "prop_124",
+			"type": "tree_b",
+			"x": 2309.0,
+			"y": 366.0
+		},
+		{
+			"id": "prop_125",
+			"type": "tree",
+			"x": 4861.0,
+			"y": 2793.0
+		},
+		{
+			"id": "prop_126",
+			"type": "tree_b",
+			"x": 2789.0,
+			"y": 921.0
+		},
+		{
+			"id": "prop_127",
+			"type": "tree_b",
+			"x": 90.0,
+			"y": 2701.0
+		},
+		{
+			"id": "prop_128",
+			"type": "tree_b",
+			"x": 4373.0,
+			"y": 1514.0
+		},
+		{
+			"id": "prop_129",
+			"type": "tree",
+			"x": 3954.0,
+			"y": 1163.0
+		},
+		{
+			"id": "prop_130",
+			"type": "tree_b",
+			"x": 559.0,
+			"y": 248.0
+		},
+		{
+			"id": "prop_131",
+			"type": "tree_b",
+			"x": 4678.0,
+			"y": 1705.0
+		},
+		{
+			"id": "prop_132",
+			"type": "tree",
+			"x": 3655.0,
+			"y": 138.0
+		},
+		{
+			"id": "prop_133",
+			"type": "tree_b",
+			"x": 939.0,
+			"y": 1479.0
+		},
+		{
+			"id": "prop_134",
+			"type": "tree",
+			"x": 5150.0,
+			"y": 307.0
+		},
+		{
+			"id": "prop_135",
+			"type": "tree_b",
+			"x": 3017.0,
+			"y": 519.0
+		},
+		{
+			"id": "prop_136",
+			"type": "flower",
+			"x": 5817.0,
+			"y": 426.0
+		},
+		{
+			"id": "prop_137",
+			"type": "mushroom",
+			"x": 2522.0,
+			"y": 2361.0
+		},
+		{
+			"id": "prop_138",
+			"type": "mushroom",
+			"x": 2809.0,
+			"y": 385.0
+		},
+		{
+			"id": "prop_139",
+			"type": "bush",
+			"x": 5121.0,
+			"y": 1212.0
+		},
+		{
+			"id": "prop_140",
+			"type": "bush",
+			"x": 5968.0,
+			"y": 2219.0
+		},
+		{
+			"id": "prop_141",
+			"type": "mushroom",
+			"x": 5441.0,
+			"y": 415.0
+		},
+		{
+			"id": "prop_142",
+			"type": "mushroom",
+			"x": 3025.0,
+			"y": 745.0
+		},
+		{
+			"id": "prop_143",
+			"type": "bush",
+			"x": 699.0,
+			"y": 306.0
+		},
+		{
+			"id": "prop_144",
+			"type": "rock",
+			"x": 1215.0,
+			"y": 2100.0
+		},
+		{
+			"id": "prop_145",
+			"type": "rock",
+			"x": 268.0,
+			"y": 1169.0
+		},
+		{
+			"id": "prop_146",
+			"type": "rock",
+			"x": 2335.0,
+			"y": 1307.0
+		},
+		{
+			"id": "prop_147",
+			"type": "rock",
+			"x": 3184.0,
+			"y": 2427.0
+		},
+		{
+			"id": "prop_148",
+			"type": "rock",
+			"x": 5652.0,
+			"y": 1065.0
+		},
+		{
+			"id": "prop_149",
+			"type": "rock",
+			"x": 739.0,
+			"y": 669.0
+		},
+		{
+			"id": "prop_150",
+			"type": "rock",
+			"x": 5687.0,
+			"y": 2963.0
+		},
+		{
+			"id": "prop_151",
+			"type": "rock",
+			"x": 3811.0,
+			"y": 371.0
+		},
+		{
+			"id": "prop_152",
+			"type": "rock",
+			"x": 2290.0,
+			"y": 2797.0
+		},
+		{
+			"id": "prop_153",
+			"type": "rock",
+			"x": 2389.0,
+			"y": 1571.0
+		},
+		{
+			"id": "prop_154",
+			"type": "rock",
+			"x": 3693.0,
+			"y": 1798.0
+		},
+		{
+			"id": "prop_155",
+			"type": "rock",
+			"x": 264.0,
+			"y": 230.0
+		},
+		{
+			"id": "prop_156",
+			"type": "rock_b",
+			"x": 2462.0,
+			"y": 1951.0
+		},
+		{
+			"id": "prop_157",
+			"type": "rock_b",
+			"x": 2363.0,
+			"y": 861.0
+		},
+		{
+			"id": "prop_158",
+			"type": "rock_b",
+			"x": 1567.0,
+			"y": 1212.0
+		},
+		{
+			"id": "prop_159",
+			"type": "rock_b",
+			"x": 3887.0,
+			"y": 226.0
+		},
+		{
+			"id": "prop_160",
+			"type": "rock_b",
+			"x": 3360.0,
+			"y": 345.0
+		},
+		{
+			"id": "prop_161",
+			"type": "rock_b",
+			"x": 680.0,
+			"y": 775.0
+		},
+		{
+			"id": "prop_162",
+			"type": "rock_b",
+			"x": 5984.0,
+			"y": 2071.0
+		},
+		{
+			"id": "prop_163",
+			"type": "rock_b",
+			"x": 4754.0,
+			"y": 79.0
+		},
+		{
+			"id": "prop_164",
+			"type": "rock_b",
+			"x": 3380.0,
+			"y": 2244.0
+		},
+		{
+			"id": "prop_165",
+			"type": "rock_b",
+			"x": 3310.0,
+			"y": 930.0
+		},
+		{
+			"id": "prop_166",
+			"type": "rock_b",
+			"x": 3781.0,
+			"y": 1868.0
+		},
+		{
+			"id": "prop_167",
+			"type": "rock_b",
+			"x": 1705.0,
+			"y": 1205.0
+		},
+		{
+			"id": "prop_168",
+			"type": "rock_b",
+			"x": 5550.0,
+			"y": 2245.0
+		},
+		{
+			"id": "prop_169",
+			"type": "bush",
+			"x": 111.0,
+			"y": 1478.0
+		},
+		{
+			"id": "prop_170",
+			"type": "bush",
+			"x": 846.0,
+			"y": 429.0
+		},
+		{
+			"id": "prop_171",
+			"type": "bush",
+			"x": 4019.0,
+			"y": 1035.0
+		},
+		{
+			"id": "prop_172",
+			"type": "bush",
+			"x": 5545.0,
+			"y": 372.0
+		},
+		{
+			"id": "prop_173",
+			"type": "bush",
+			"x": 1251.0,
+			"y": 1205.0
+		},
+		{
+			"id": "prop_174",
+			"type": "bush",
+			"x": 2757.0,
+			"y": 2705.0
+		},
+		{
+			"id": "prop_175",
+			"type": "bush",
+			"x": 5873.0,
+			"y": 1050.0
+		},
+		{
+			"id": "prop_176",
+			"type": "bush",
+			"x": 835.0,
+			"y": 2838.0
+		},
+		{
+			"id": "prop_177",
+			"type": "bush",
+			"x": 1631.0,
+			"y": 2796.0
+		},
+		{
+			"id": "prop_178",
+			"type": "bush",
+			"x": 6040.0,
+			"y": 1468.0
+		},
+		{
+			"id": "prop_179",
+			"type": "bush",
+			"x": 4408.0,
+			"y": 794.0
+		},
+		{
+			"id": "prop_180",
+			"type": "bush",
+			"x": 2748.0,
+			"y": 691.0
+		},
+		{
+			"id": "prop_181",
+			"type": "bush",
+			"x": 5891.0,
+			"y": 2524.0
+		},
+		{
+			"id": "prop_182",
+			"type": "bush",
+			"x": 1671.0,
+			"y": 1872.0
+		},
+		{
+			"id": "prop_183",
+			"type": "bush",
+			"x": 4961.0,
+			"y": 3117.0
+		},
+		{
+			"id": "prop_184",
+			"type": "bush",
+			"x": 3630.0,
+			"y": 3034.0
+		},
+		{
+			"id": "prop_185",
+			"type": "flower",
+			"x": 4536.0,
+			"y": 1303.0
+		},
+		{
+			"id": "prop_186",
+			"type": "flower",
+			"x": 161.0,
+			"y": 1973.0
+		},
+		{
+			"id": "prop_187",
+			"type": "flower",
+			"x": 2870.0,
+			"y": 1875.0
+		},
+		{
+			"id": "prop_188",
+			"type": "flower",
+			"x": 3623.0,
+			"y": 879.0
+		},
+		{
+			"id": "prop_189",
+			"type": "flower",
+			"x": 4096.0,
+			"y": 537.0
+		},
+		{
+			"id": "prop_190",
+			"type": "flower",
+			"x": 3236.0,
+			"y": 2774.0
+		},
+		{
+			"id": "prop_191",
+			"type": "flower",
+			"x": 4978.0,
+			"y": 1576.0
+		},
+		{
+			"id": "prop_192",
+			"type": "flower",
+			"x": 3796.0,
+			"y": 1489.0
+		},
+		{
+			"id": "prop_193",
+			"type": "flower",
+			"x": 3517.0,
+			"y": 857.0
+		},
+		{
+			"id": "prop_194",
+			"type": "flower",
+			"x": 731.0,
+			"y": 2655.0
+		},
+		{
+			"id": "prop_195",
+			"type": "flower",
+			"x": 512.0,
+			"y": 457.0
+		},
+		{
+			"id": "prop_196",
+			"type": "flower",
+			"x": 966.0,
+			"y": 1748.0
+		},
+		{
+			"id": "prop_197",
+			"type": "flower",
+			"x": 450.0,
+			"y": 687.0
+		},
+		{
+			"id": "prop_198",
+			"type": "flower",
+			"x": 5821.0,
+			"y": 2333.0
+		},
+		{
+			"id": "prop_199",
+			"type": "flower",
+			"x": 4493.0,
+			"y": 1476.0
+		},
+		{
+			"id": "prop_200",
+			"type": "flower",
+			"x": 2564.0,
+			"y": 413.0
+		},
+		{
+			"id": "prop_201",
+			"type": "flower",
+			"x": 1087.0,
+			"y": 2474.0
+		},
+		{
+			"id": "prop_202",
+			"type": "flower",
+			"x": 3665.0,
+			"y": 1900.0
+		},
+		{
+			"id": "prop_203",
+			"type": "flower",
+			"x": 682.0,
+			"y": 883.0
+		},
+		{
+			"id": "prop_204",
+			"type": "flower",
+			"x": 5258.0,
+			"y": 2497.0
+		},
+		{
+			"id": "prop_205",
+			"type": "flower",
+			"x": 2914.0,
+			"y": 2076.0
+		},
+		{
+			"id": "prop_206",
+			"type": "flower",
+			"x": 5381.0,
+			"y": 2328.0
+		},
+		{
+			"id": "prop_207",
+			"type": "flower",
+			"x": 3748.0,
+			"y": 798.0
+		},
+		{
+			"id": "prop_208",
+			"type": "flower",
+			"x": 3924.0,
+			"y": 1476.0
+		},
+		{
+			"id": "prop_209",
+			"type": "flower",
+			"x": 3167.0,
+			"y": 290.0
+		},
+		{
+			"id": "prop_210",
+			"type": "flower",
+			"x": 800.0,
+			"y": 2977.0
+		},
+		{
+			"id": "prop_211",
+			"type": "flower",
+			"x": 4849.0,
+			"y": 1405.0
+		},
+		{
+			"id": "prop_212",
+			"type": "flower",
+			"x": 3632.0,
+			"y": 2971.0
+		},
+		{
+			"id": "prop_213",
+			"type": "flower",
+			"x": 520.0,
+			"y": 1703.0
+		},
+		{
+			"id": "prop_214",
+			"type": "flower",
+			"x": 4552.0,
+			"y": 1593.0
+		},
+		{
+			"id": "prop_215",
+			"type": "flower",
+			"x": 2156.0,
+			"y": 1501.0
+		},
+		{
+			"id": "prop_216",
+			"type": "flower",
+			"x": 4987.0,
+			"y": 3250.0
+		},
+		{
+			"id": "prop_217",
+			"type": "flower",
+			"x": 2422.0,
+			"y": 578.0
+		},
+		{
+			"id": "prop_218",
+			"type": "flower",
+			"x": 4402.0,
+			"y": 1242.0
+		},
+		{
+			"id": "prop_219",
+			"type": "flower",
+			"x": 5050.0,
+			"y": 1435.0
+		},
+		{
+			"id": "prop_220",
+			"type": "flower",
+			"x": 5264.0,
+			"y": 1603.0
+		},
+		{
+			"id": "prop_221",
+			"type": "flower",
+			"x": 2670.0,
+			"y": 2921.0
+		},
+		{
+			"id": "prop_222",
+			"type": "flower",
+			"x": 4152.0,
+			"y": 715.0
+		},
+		{
+			"id": "prop_223",
+			"type": "flower",
+			"x": 3102.0,
+			"y": 715.0
+		},
+		{
+			"id": "prop_224",
+			"type": "flower",
+			"x": 1274.0,
+			"y": 251.0
+		},
+		{
+			"id": "prop_225",
+			"type": "flower",
+			"x": 4400.0,
+			"y": 658.0
+		},
+		{
+			"id": "prop_226",
+			"type": "flower",
+			"x": 1587.0,
+			"y": 2877.0
+		},
+		{
+			"id": "prop_227",
+			"type": "mushroom",
+			"x": 3566.0,
+			"y": 551.0
+		},
+		{
+			"id": "prop_228",
+			"type": "mushroom",
+			"x": 1505.0,
+			"y": 626.0
+		},
+		{
+			"id": "prop_229",
+			"type": "mushroom",
+			"x": 273.0,
+			"y": 67.0
+		},
+		{
+			"id": "prop_230",
+			"type": "mushroom",
+			"x": 931.0,
+			"y": 2924.0
+		},
+		{
+			"id": "prop_231",
+			"type": "mushroom",
+			"x": 2297.0,
+			"y": 647.0
+		},
+		{
+			"id": "prop_232",
+			"type": "mushroom",
+			"x": 5928.0,
+			"y": 2101.0
+		},
+		{
+			"id": "prop_233",
+			"type": "mushroom",
+			"x": 4925.0,
+			"y": 3322.0
+		},
+		{
+			"id": "prop_234",
+			"type": "mushroom",
+			"x": 2966.0,
+			"y": 2346.0
+		},
+		{
+			"id": "prop_235",
+			"type": "mushroom",
+			"x": 1047.0,
+			"y": 339.0
+		},
+		{
+			"id": "prop_236",
+			"type": "mushroom",
+			"x": 311.0,
+			"y": 1075.0
+		},
+		{
+			"id": "prop_237",
+			"type": "mushroom",
+			"x": 5894.0,
+			"y": 716.0
+		},
+		{
+			"id": "prop_238",
+			"type": "seaweed",
+			"x": 4744.0,
+			"y": 3810.0
+		},
+		{
+			"id": "prop_239",
+			"type": "coral_red",
+			"x": 5942.0,
+			"y": 3482.0
+		},
+		{
+			"id": "prop_240",
+			"type": "reef_a",
+			"x": 4308.0,
+			"y": 3826.0
+		},
+		{
+			"id": "prop_241",
+			"type": "reef_a",
+			"x": 3898.0,
+			"y": 3501.0
+		},
+		{
+			"id": "prop_242",
+			"type": "seaweed",
+			"x": 3684.0,
+			"y": 4124.0
+		},
+		{
+			"id": "prop_243",
+			"type": "coral_red",
+			"x": 1047.0,
+			"y": 3426.0
+		},
+		{
+			"id": "prop_244",
+			"type": "coral_red",
+			"x": 5466.0,
+			"y": 3864.0
+		},
+		{
+			"id": "prop_245",
+			"type": "coral_red",
+			"x": 461.0,
+			"y": 3405.0
+		},
+		{
+			"id": "prop_246",
+			"type": "reef_b",
+			"x": 1913.0,
+			"y": 3464.0
+		},
+		{
+			"id": "prop_247",
+			"type": "coral_red",
+			"x": 5655.0,
+			"y": 3416.0
+		},
+		{
+			"id": "prop_248",
+			"type": "seaweed",
+			"x": 1503.0,
+			"y": 4099.0
+		},
+		{
+			"id": "prop_249",
+			"type": "starfish",
+			"x": 2637.0,
+			"y": 3379.0
+		},
+		{
+			"id": "prop_250",
+			"type": "seaweed",
+			"x": 788.0,
+			"y": 3494.0
+		},
+		{
+			"id": "prop_251",
+			"type": "seaweed",
+			"x": 3494.0,
+			"y": 3941.0
+		},
+		{
+			"id": "prop_252",
+			"type": "seaweed",
+			"x": 5432.0,
+			"y": 3974.0
+		},
+		{
+			"id": "prop_253",
+			"type": "seaweed",
+			"x": 3059.0,
+			"y": 4115.0
+		},
+		{
+			"id": "prop_254",
+			"type": "seaweed",
+			"x": 2385.0,
+			"y": 3827.0
+		},
+		{
+			"id": "prop_255",
+			"type": "reef_a",
+			"x": 765.0,
+			"y": 4139.0
+		},
+		{
+			"id": "prop_256",
+			"type": "seaweed",
+			"x": 1209.0,
+			"y": 3284.0
+		},
+		{
+			"id": "prop_257",
+			"type": "reef_b",
+			"x": 609.0,
+			"y": 3665.0
+		},
+		{
+			"id": "prop_258",
+			"type": "reef_a",
+			"x": 4333.0,
+			"y": 3999.0
+		},
+		{
+			"id": "prop_259",
+			"type": "seaweed",
+			"x": 5102.0,
+			"y": 4042.0
+		},
+		{
+			"id": "prop_260",
+			"type": "reef_a",
+			"x": 1326.0,
+			"y": 3548.0
+		},
+		{
+			"id": "prop_261",
+			"type": "reef_b",
+			"x": 710.0,
+			"y": 3757.0
+		},
+		{
+			"id": "prop_262",
+			"type": "reef_a",
+			"x": 726.0,
+			"y": 3642.0
+		},
+		{
+			"id": "prop_263",
+			"type": "coral_pink",
+			"x": 5013.0,
+			"y": 3593.0
+		},
+		{
+			"id": "prop_264",
+			"type": "coral_pink",
+			"x": 5028.0,
+			"y": 3752.0
+		},
+		{
+			"id": "prop_265",
+			"type": "seaweed",
+			"x": 4393.0,
+			"y": 3179.0
+		},
+		{
+			"id": "prop_266",
+			"type": "coral_red",
+			"x": 2678.0,
+			"y": 3983.0
+		},
+		{
+			"id": "prop_267",
+			"type": "seaweed",
+			"x": 4866.0,
+			"y": 3537.0
+		},
+		{
+			"id": "prop_268",
+			"type": "seaweed",
+			"x": 3659.0,
+			"y": 3735.0
+		},
+		{
+			"id": "prop_269",
+			"type": "coral_red",
+			"x": 865.0,
+			"y": 4231.0
+		},
+		{
+			"id": "prop_270",
+			"type": "seaweed",
+			"x": 5763.0,
+			"y": 4162.0
+		},
+		{
+			"id": "prop_271",
+			"type": "coral_red",
+			"x": 5869.0,
+			"y": 4098.0
+		},
+		{
+			"id": "prop_272",
+			"type": "reef_b",
+			"x": 4618.0,
+			"y": 3721.0
+		},
+		{
+			"id": "prop_273",
+			"type": "reef_a",
+			"x": 5489.0,
+			"y": 4212.0
+		},
+		{
+			"id": "prop_274",
+			"type": "reef_a",
+			"x": 5668.0,
+			"y": 4060.0
+		},
+		{
+			"id": "prop_275",
+			"type": "reef_a",
+			"x": 4029.0,
+			"y": 4098.0
+		},
+		{
+			"id": "prop_276",
+			"type": "starfish",
+			"x": 4580.0,
+			"y": 3189.0
+		},
+		{
+			"id": "prop_277",
+			"type": "coral_red",
+			"x": 1237.0,
+			"y": 4193.0
+		},
+		{
+			"id": "prop_278",
+			"type": "coral_red",
+			"x": 5712.0,
+			"y": 3938.0
+		},
+		{
+			"id": "prop_279",
+			"type": "reef_a",
+			"x": 2715.0,
+			"y": 3553.0
+		},
+		{
+			"id": "prop_280",
+			"type": "reef_a",
+			"x": 5168.0,
+			"y": 4237.0
+		},
+		{
+			"id": "prop_281",
+			"type": "reef_b",
+			"x": 2315.0,
+			"y": 3333.0
+		},
+		{
+			"id": "prop_282",
+			"type": "seaweed",
+			"x": 1248.0,
+			"y": 3401.0
+		},
+		{
+			"id": "prop_283",
+			"type": "seaweed",
+			"x": 1766.0,
+			"y": 3772.0
+		},
+		{
+			"id": "prop_284",
+			"type": "reef_a",
+			"x": 2023.0,
+			"y": 3094.0
+		},
+		{
+			"id": "prop_285",
+			"type": "reef_b",
+			"x": 2007.0,
+			"y": 4085.0
+		},
+		{
+			"id": "prop_286",
+			"type": "seaweed",
+			"x": 1356.0,
+			"y": 4116.0
+		},
+		{
+			"id": "prop_287",
+			"type": "reef_b",
+			"x": 4464.0,
+			"y": 3220.0
+		},
+		{
+			"id": "prop_288",
+			"type": "reef_a",
+			"x": 334.0,
+			"y": 4012.0
+		},
+		{
+			"id": "prop_289",
+			"type": "coral_pink",
+			"x": 2284.0,
+			"y": 3519.0
+		},
+		{
+			"id": "prop_290",
+			"type": "reef_b",
+			"x": 1825.0,
+			"y": 3633.0
+		},
+		{
+			"id": "prop_291",
+			"type": "seaweed",
+			"x": 3086.0,
+			"y": 3674.0
+		},
+		{
+			"id": "prop_292",
+			"type": "seaweed",
+			"x": 4545.0,
+			"y": 4099.0
+		},
+		{
+			"id": "prop_293",
+			"type": "pebble_b",
+			"x": 5902.0,
+			"y": 3249.0
+		},
+		{
+			"id": "prop_294",
+			"type": "shell",
+			"x": 1728.0,
+			"y": 3016.0
+		},
+		{
+			"id": "prop_295",
+			"type": "seaweed",
+			"x": 1037.0,
+			"y": 4228.0
+		},
+		{
+			"id": "prop_296",
+			"type": "reef_a",
+			"x": 1725.0,
+			"y": 3504.0
+		},
+		{
+			"id": "prop_297",
+			"type": "seaweed",
+			"x": 4490.0,
+			"y": 3740.0
+		},
+		{
+			"id": "prop_298",
+			"type": "seaweed",
+			"x": 3609.0,
+			"y": 4303.0
+		},
+		{
+			"id": "prop_299",
+			"type": "coral_red",
+			"x": 2332.0,
+			"y": 4101.0
+		},
+		{
+			"id": "prop_300",
+			"type": "shell",
+			"x": 1441.0,
+			"y": 3089.0
+		},
+		{
+			"id": "prop_301",
+			"type": "coral_red",
+			"x": 894.0,
+			"y": 3635.0
+		},
+		{
+			"id": "prop_302",
+			"type": "conch",
+			"x": 1984.0,
+			"y": 2996.0
+		},
+		{
+			"id": "prop_303",
+			"type": "seaweed",
+			"x": 847.0,
+			"y": 3702.0
+		},
+		{
+			"id": "prop_304",
+			"type": "seaweed",
+			"x": 1663.0,
+			"y": 3601.0
+		},
+		{
+			"id": "prop_305",
+			"type": "seaweed",
+			"x": 3277.0,
+			"y": 4194.0
+		}
+	],
+	"spawners": [
+		{
+			"id": "slime_33",
+			"maxCount": 3,
+			"monsterType": "slime",
+			"patrolRadius": 220,
+			"respawnSec": 6,
+			"x": 721.0,
+			"y": 2375.0
+		},
+		{
+			"id": "slime_34",
+			"maxCount": 2,
+			"monsterType": "slime",
+			"patrolRadius": 220,
+			"respawnSec": 6,
+			"x": 3501.0,
+			"y": 1643.0
+		},
+		{
+			"id": "slime_35",
+			"maxCount": 2,
+			"monsterType": "slime",
+			"patrolRadius": 220,
+			"respawnSec": 6,
+			"x": 4812.0,
+			"y": 464.0
+		},
+		{
+			"id": "slime_36",
+			"maxCount": 3,
+			"monsterType": "slime",
+			"patrolRadius": 220,
+			"respawnSec": 6,
+			"x": 5007.0,
+			"y": 1804.0
+		},
+		{
+			"id": "slime_37",
+			"maxCount": 2,
+			"monsterType": "slime",
+			"patrolRadius": 220,
+			"respawnSec": 6,
+			"x": 1268.0,
+			"y": 752.0
+		},
+		{
+			"id": "slime_38",
+			"maxCount": 3,
+			"monsterType": "slime",
+			"patrolRadius": 220,
+			"respawnSec": 6,
+			"x": 263.0,
+			"y": 442.0
+		},
+		{
+			"id": "slime_39",
+			"maxCount": 2,
+			"monsterType": "slime",
+			"patrolRadius": 220,
+			"respawnSec": 6,
+			"x": 3877.0,
+			"y": 535.0
+		},
+		{
+			"id": "slime_40",
+			"maxCount": 2,
+			"monsterType": "slime",
+			"patrolRadius": 220,
+			"respawnSec": 6,
+			"x": 4767.0,
+			"y": 2362.0
+		},
+		{
+			"id": "slime_41",
+			"maxCount": 3,
+			"monsterType": "slime",
+			"patrolRadius": 220,
+			"respawnSec": 6,
+			"x": 962.0,
+			"y": 1164.0
+		},
+		{
+			"id": "slime_42",
+			"maxCount": 3,
+			"monsterType": "slime",
+			"patrolRadius": 220,
+			"respawnSec": 6,
+			"x": 2695.0,
+			"y": 2525.0
+		},
+		{
+			"id": "slime_43",
+			"maxCount": 2,
+			"monsterType": "slime",
+			"patrolRadius": 220,
+			"respawnSec": 6,
+			"x": 568.0,
+			"y": 2667.0
+		}
+	],
+	"terrain": {
+		"cell": 16,
+		"data": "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"
+	},
+	"version": 2,
+	"waterBlocks": true
+}
