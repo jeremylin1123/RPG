@@ -61,7 +61,12 @@ func run() -> void:
 	check(props == data.props.size() and monsters == monster_count, "separate prop and monster counts")
 	check(decorative_no_collision > 0, "decorative flowers/mushrooms have no collision")
 	check(world.entities.y_sort_enabled, "shared Y sort")
-	check(world.player.get_node("Visuals/AnimationPlayer").has_animation("walk"), "walk animation")
+	var traveler: AnimatedSprite2D = world.player.sprite
+	for dir in world.player.FACINGS:
+		for clip in [["idle", 8], ["walk", 8], ["attack", 6]]:
+			var clip_name: String = clip[0] + "_" + dir
+			check(traveler.sprite_frames.has_animation(clip_name) and traveler.sprite_frames.get_frame_count(clip_name) == clip[1], "traveler clip " + clip_name)
+		check(not traveler.sprite_frames.get_animation_loop("attack_" + dir), "attack one-shot " + dir)
 
 	var start: Vector2 = world.player.position
 	Input.action_press("move_left")
@@ -69,10 +74,24 @@ func run() -> void:
 		await physics_frame
 	Input.action_release("move_left")
 	check(world.player.position.x < start.x, "player movement")
-	check(world.player.scale.x == 1.0 and world.player.visuals.scale.x == -1.0, "visual-only flip")
+	check(world.player.facing == "w" and traveler.animation == &"walk_w", "faces and walks west")
+	check(world.player.scale.x == 1.0 and world.player.visuals.scale.x == 1.0, "eight drawn facings, no flip")
 	for i in 20:
 		await physics_frame
 	check(world.player.velocity.length() < 0.1, "deceleration")
+	check(traveler.animation == &"idle_w", "idle keeps last facing")
+	for probe in [["move_right", "", "e"], ["move_right", "move_down", "se"], ["move_down", "", "s"], ["move_left", "move_down", "sw"], ["move_left", "move_up", "nw"], ["move_up", "", "n"], ["move_right", "move_up", "ne"]]:
+		for action in [probe[0], probe[1]]:
+			if action != "":
+				Input.action_press(action)
+		await physics_frame
+		await physics_frame
+		check(world.player.facing == probe[2], "facing " + probe[2])
+		for action in [probe[0], probe[1]]:
+			if action != "":
+				Input.action_release(action)
+	for i in 20:
+		await physics_frame
 	world.player.position = Vector2(580, 570)
 	Input.action_press("move_down")
 	for i in 30:

@@ -60,11 +60,9 @@ World (Node2D)
 
 Player (CharacterBody2D; scale never flipped)
 ├─ CollisionShape2D (horizontal capsule; feet)
-└─ Visuals (Node2D; scale.x=±1)
-   ├─ Skeleton2D (reserved stub)
-   ├─ AnimationPlayer (RESET / idle / walk)
+└─ Visuals (Node2D; never flipped)
    ├─ Shadow (Sprite2D; translucent ellipse)
-   └─ Sprite2D (anchor equivalent 0.5,0.9)
+   └─ AnimatedSprite2D (8 facings x idle / walk / attack; foot pivot)
 ```
 
 ## Verification
@@ -76,7 +74,7 @@ $env:ENABLE_LEVEL_EDITOR = 'true'
 & $godot --headless --path . --export-release 'Windows Release' C:/Users/User/rpg-stage/RPG.exe
 ```
 
-測試涵蓋實際建圖數量、JSON round trip、錯誤資料、移動與減速、Visuals 翻轉、怪物移除及倒數補生、重建邊界、編輯器放置／刪除／檔案載入匯出。失敗退出碼 1。capture.gd 正常圖形模式啟動 World，注入 F1，等待渲染後輸出 `C:/Users/User/rpg-stage/meadow-editor.png`，不錄影。詳細紀錄與正式隔離指令見 `docs/verification.md`。
+測試涵蓋實際建圖數量、JSON round trip、錯誤資料、移動與減速、八方向動畫、怪物移除及倒數補生、重建邊界、編輯器放置／刪除／檔案載入匯出。失敗退出碼 1。capture.gd 正常圖形模式啟動 World，注入 F1，等待渲染後輸出 `C:/Users/User/rpg-stage/meadow-editor.png`，不錄影。詳細紀錄與正式隔離指令見 `docs/verification.md`。
 
 ## Limits and Next Steps
 
@@ -84,5 +82,5 @@ $env:ENABLE_LEVEL_EDITOR = 'true'
 - 隨機巡邏＋物理滑動，尚無尋路，複雜障礙可能暫時卡住。圓邊界採簡單位置校正。
 - 尚無 undo/redo、拖曳、未儲存離開提示、生怪參數表單。
 - 驗證結構與數值，尚不檢查出生點是否落在阻擋區；設計者應保留走道。
-- 單一地面 tile，尚無逐格材質／區塊串流；Skeleton2D 為空白預留。
+- 單一地面 tile，尚無逐格材質／區塊串流；角色動作為 Blender 預渲染圖集，見 `assets/traveler/` 與 `tools/build_traveler_atlas.py`；attack 影格已備妥，尚未接戰鬥輸入。
 - UI 技能搜尋結果偏行銷頁及手機回饋，不適用本工具，採一般原則：清楚標籤、對比、48 px 按鈕與狀態回饋。

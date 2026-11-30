@@ -29,7 +29,7 @@ C:/Tools/Godot/Godot_v4.7.2-stable_win64_console.exe
 VERIFY props=10 spawners=1 monsters=3 collisions=3 round_trip=OK failures=0
 ```
 
-測試另檢查 WASD、四方向鍵及 F1 的 Godot 常數綁定、道具／怪物分別計數、地面 135 格、腳底柵欄碰撞、移動／減速、僅翻轉 Visuals、巡邏圓約束、defeat 移除與倒數補生、重建不累加邊界。補生測試縮短剩餘倒數，不等待完整 5 秒。
+測試另檢查 WASD、四方向鍵及 F1 的 Godot 常數綁定、道具／怪物分別計數、地面 135 格、腳底柵欄碰撞、移動／減速、八方向動畫切換、巡邏圓約束、defeat 移除與倒數補生、重建不累加邊界。補生測試縮短剩餘倒數，不等待完整 5 秒。
 
 編輯器以 user://verification-map.json 測試寫檔及載入。headless 不驗證作業系統剪貼簿互通；實作成功寫檔後呼叫 DisplayServer.clipboard_set。
 
