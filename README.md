@@ -1,6 +1,6 @@
 # Meadow RPG Base
 
-可執行的 Godot 4.3+ GDScript 2.5D／3/4 俯視 RPG 基底。已使用 **4.7.2.stable.official.ed1daf0bf** 標準版驗證；占位美術全部為小型文字 SVG。
+可執行的 Godot 4.3+ GDScript 2.5D／3/4 俯視 RPG 基底。已使用 **4.7.2.stable.official.ed1daf0bf** 標準版驗證；草地場景使用 PNG 素材，旅者與八色史萊姆使用 Blender 預渲染圖集。
 
 ## Run
 
@@ -14,7 +14,22 @@ $env:ENABLE_LEVEL_EDITOR = 'true'
 & $godot --path .
 ```
 
-WASD／方向鍵平滑八方向移動；F1 開關允許的編輯器。基準 1920×1080、預設視窗 1280×720。`canvas_items` + `expand` 保持比例，長寬比改變時擴展可見世界。Camera2D 跟隨玩家，限制於地圖邊界。建議視窗至少 1280×720；極小視窗文字會變小。
+WASD／方向鍵平滑八方向移動；F1 開關允許的編輯器。靠近中央草地的史萊姆會觸發撲撞，可在蓄力時側移閃避。基準 1920×1080、預設視窗 1280×720。`canvas_items` + `expand` 保持比例，長寬比改變時擴展可見世界。Camera2D 跟隨玩家，限制於地圖邊界。建議視窗至少 1280×720；極小視窗文字會變小。
+
+## Slime Attack Prototype
+
+八色共用八方向、六格單次攻擊：後縮 → 壓扁蓄力 → 撲出 → 命中姿勢 → 回彈 → 收回，全長 0.8 秒。前 0.34 秒鎖定方向並蓄力，第 2–3 格以 470 px/s 撲撞，結束後冷卻 1.3 秒。史萊姆會在 230 px 內注意到位於巡邏範圍內的玩家，靠近到 108 px 後攻擊；蓄力後不再追蹤玩家方向。
+
+撲撞使用角色碰撞掃掠，碰到人物或牆壁就停止前進。命中時玩家短暫暖色閃光、硬直 0.18 秒並受碰撞限制擊退；0.85 秒內不重複受擊。開啟地圖編輯器會中止攻擊與受擊反應。這版沒有血量、死亡、玩家反擊或音效。
+
+攻擊原圖沿用本機原創 Blender 輸出 `C:/Users/User/rpg-stage/monsters/slime/frames`，未另外下載或生成素材。可用 `python tools/build_slime_atlas.py <frames_dir>` 重建全部圖集。`tests/capture_slime_attack.gd` 以實際遊戲邏輯錄下命中與閃避兩種情況：
+
+```powershell
+& $godot --path . --fixed-fps 60 --script res://tests/capture_slime_attack.gd
+python tools/build_slime_attack_preview.py C:/Users/User/rpg-stage/slime-attack-v1
+```
+
+預設輸出 `C:/Users/User/rpg-stage/slime-attack-v1/`，每種 40 張 480×300 PNG、20 fps；可用 `SLIME_CAPTURE_DIR` 環境變數指定位置。
 
 ## Development Editor
 
@@ -74,11 +89,11 @@ $env:ENABLE_LEVEL_EDITOR = 'true'
 & $godot --headless --path . --export-release 'Windows Release' C:/Users/User/rpg-stage/RPG.exe
 ```
 
-測試涵蓋實際建圖數量、JSON round trip、錯誤資料、移動與減速、八方向動畫、怪物移除及倒數補生、重建邊界、編輯器放置／刪除／檔案載入匯出。失敗退出碼 1。capture.gd 正常圖形模式啟動 World，注入 F1，等待渲染後輸出 `C:/Users/User/rpg-stage/meadow-editor.png`，不錄影。詳細紀錄與正式隔離指令見 `docs/verification.md`。
+測試涵蓋實際建圖數量、JSON round trip、錯誤資料、移動與減速、八方向動畫、怪物移除及倒數補生、重建邊界、編輯器放置／刪除／檔案載入匯出。`verify_slime_attack.gd` 另驗證八色攻擊資源、八方向命中與擊退、閃避、牆壁阻擋、無敵時間、收勢冷卻及編輯器中止。失敗退出碼 1。capture.gd 正常圖形模式啟動 World，注入 F1，等待渲染後輸出 `C:/Users/User/rpg-stage/meadow-editor.png`，不錄影。詳細紀錄與正式隔離指令見 `docs/verification.md`。
 
 ## Limits and Next Steps
 
-- 尚無戰鬥／血量／遊戲進度存檔；怪物提供 defeat() 擴充點。
+- 已有史萊姆撲撞與玩家受擊反應；尚無血量、玩家戰鬥輸入或遊戲進度存檔，怪物提供 defeat() 擴充點。
 - 隨機巡邏＋物理滑動，尚無尋路，複雜障礙可能暫時卡住。圓邊界採簡單位置校正。
 - 尚無 undo/redo、拖曳、未儲存離開提示、生怪參數表單。
 - 驗證結構與數值，尚不檢查出生點是否落在阻擋區；設計者應保留走道。

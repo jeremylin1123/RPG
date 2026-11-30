@@ -1,5 +1,20 @@
 # Verification
 
+## 2026-11-30 Slime Attack Prototype
+
+沿用既有六格 Blender 攻擊姿勢，接入八色、八方向單次攻擊、蓄力鎖定方向、碰撞撲撞、收勢冷卻與玩家閃光／擊退。未新增血量、玩家反擊、死亡流程或音效。
+
+- `tools/verify.ps1`：exit 0。匯入及啟動成功，`verify.gd` 在開啟／關閉開發編輯器兩種設定均 `failures=0`。
+- `verify_slime_attack.gd`：`colors=8 facings=8 hit/miss/wall/cooldown/editor/bounds failures=0`。八色每一方向都有六格、總長 0.8 秒且不循環；另以實際物理步進驗證八方向命中及擊退、無敵時間、側移閃避、牆壁阻擋、收勢冷卻、編輯器中止與巡邏範圍。
+- 正常 OpenGL 執行 `capture_slime_attack.gd`：命中錄製 `hits=1`，閃避錄製 `hits=0`。各 40 格、20 fps、480×300，腳本擷取實際 viewport。已檢查蓄力、接觸、閃光與收勢畫面；未以概念合成圖代替實機畫面。
+- moss 48 張攻擊原圖的有效 alpha 邊界皆位於遊戲裁切範圍內；八色沿用同一模型動作與裁切基準。
+- Windows Release 匯出 exit 0，`RPG.exe` headless 執行 120 格後 exit 0、log 無錯誤；獨立 staging 目錄掛載正式 PCK 的 `release_probe.gd` 回報 `editor_absent=true editing=false failures=0`。
+- `git diff --check` 通過。
+
+執行版與實錄保留於 `C:/Users/User/rpg-stage/slime-attack-v1/`。`preview.html` 為原速命中／閃避對照，使用無損動畫 WebP；另提供 GIF。可執行檔須與同目錄的 `RPG.pck` 一起使用，未提交匯出品。圖集建置、實錄及預覽合成腳本已留在專案，未改動 Blender 來源檔。
+
+## Previous Base Verification
+
 2026-11-29，Windows，工作分支 rpg/base。Godot 標準版：
 
 ```text

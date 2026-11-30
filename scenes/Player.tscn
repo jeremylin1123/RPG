@@ -1,14 +1,20 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/player.gd" id="1"]
 [ext_resource type="SpriteFrames" path="res://assets/traveler/traveler_frames.tres" id="2"]
 [ext_resource type="Texture2D" path="res://assets/meadow/shadow_soft.png" id="3"]
+[ext_resource type="Shader" path="res://shaders/hit_flash.gdshader" id="4"]
+
+[sub_resource type="ShaderMaterial" id="HitFlash"]
+resource_local_to_scene = true
+shader = ExtResource("4")
+shader_parameter/flash = 0.0
 
 [sub_resource type="CapsuleShape2D" id="Feet"]
 radius = 12.0
 height = 40.0
 
-[node name="Player" type="CharacterBody2D"]
+[node name="Player" type="CharacterBody2D" groups=["player"]]
 script = ExtResource("1")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
@@ -26,6 +32,7 @@ modulate = Color(1, 1, 1, 0.8)
 texture = ExtResource("3")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Visuals"]
+material = SubResource("HitFlash")
 texture_filter = 4
 scale = Vector2(0.5085, 0.5085)
 sprite_frames = ExtResource("2")

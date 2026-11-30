@@ -7,7 +7,9 @@ from PIL import Image
 SRC = Path(sys.argv[1]); OUT = Path(__file__).resolve().parent.parent / "assets/slime"
 COLORS = ["moss", "dew", "honey", "berry", "lavender", "mint", "ember", "night"]
 DIRS = ["s", "se", "e", "ne", "n", "nw", "w", "sw"]
-ANIMS = {"idle": (8, 7.0, True), "move": (8, 10.0, True)}
+ANIMS = {"idle": (8, 7.0, True), "move": (8, 10.0, True), "attack": (6, 10.0, False)}
+# Longer anticipation and recovery, with a short, sharp lunge (frames 2–3).
+ATTACK_DURATIONS = [1.8, 1.6, 0.8, 0.9, 1.2, 1.7]
 CROP = (80, 112, 432, 480); CW, CH = 176, 184
 OUT.mkdir(parents=True, exist_ok=True)
 for c in COLORS:
@@ -21,7 +23,8 @@ for c in COLORS:
                 sheet.paste(im, (k * CW, r * CH))
                 sid = f"{a}_{d}_{k}"
                 subs.append(f'[sub_resource type="AtlasTexture" id="{sid}"]\natlas = ExtResource("{ai}")\nregion = Rect2({k*CW}, {r*CH}, {CW}, {CH})\n')
-                fr.append('{\n"duration": 1.0,\n"texture": SubResource("%s")\n}' % sid)
+                duration = ATTACK_DURATIONS[k] if a == "attack" else 1.0
+                fr.append('{\n"duration": %s,\n"texture": SubResource("%s")\n}' % (duration, sid))
             anims.append('{\n"frames": [%s],\n"loop": %s,\n"name": &"%s_%s",\n"speed": %s\n}' % (", ".join(fr), str(loop).lower(), a, d, fps))
         sheet.save(OUT / f"slime_{c}_{a}.png", optimize=True)
     ext = "".join(f'[ext_resource type="Texture2D" path="res://assets/slime/slime_{c}_{a}.png" id="{i}"]\n' for i, a in enumerate(ANIMS, 1))
