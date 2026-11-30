@@ -1,7 +1,7 @@
 [gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/monster.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/slime.svg" id="2"]
+[ext_resource type="SpriteFrames" path="res://assets/slime/slime_moss.tres" id="2"]
 [ext_resource type="Texture2D" path="res://assets/meadow/shadow_soft.png" id="3"]
 [sub_resource type="CapsuleShape2D" id="Feet"]
 radius = 12.0
@@ -24,6 +24,9 @@ scale = Vector2(0.48, 0.46)
 modulate = Color(1, 1, 1, 0.78)
 texture = ExtResource("3")
 
-[node name="Sprite2D" type="Sprite2D" parent="Visuals"]
-texture = ExtResource("2")
-offset = Vector2(0, -25.6)
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Visuals"]
+texture_filter = 4
+scale = Vector2(0.6018, 0.6018)
+sprite_frames = ExtResource("2")
+animation = &"idle_s"
+offset = Vector2(0, -65)
