@@ -2,6 +2,12 @@ extends RefCounted
 
 const TILE_SIZE := 128
 const GRASS_TILE_COUNT := 4
+# Painted grids (terrain, blocks) use 16 px cells; fences join 64 px grid points.
+const CELL := 16
+const CELLS_PER_TILE := 8
+const FENCE_STEP := 64
+enum Terrain { EMPTY, GRASS, DIRT }
+enum Block { NONE, ALL, PLAYER, MONSTER }
 const PROP_TYPES := [
 	"tree",
 	"fence",
@@ -38,7 +44,72 @@ static func decode(text: String) -> Dictionary:
 	var problem := validate(parser.data)
 	if not problem.is_empty():
 		return {"error": problem}
+	upgrade(parser.data)
 	return {"data": parser.data}
+
+## Number of painted cells across and down for a ground definition.
+static func grid_size(g: Dictionary) -> Vector2i:
+	return Vector2i(int(g.width), int(g.height)) * CELLS_PER_TILE
+
+static func filled_grid(g: Dictionary, value: int) -> PackedByteArray:
+	var size := grid_size(g)
+	var cells := PackedByteArray()
+	cells.resize(size.x * size.y)
+	cells.fill(value)
+	return cells
+
+static func encode_grid(cells: PackedByteArray) -> Dictionary:
+	return {"cell": CELL, "data": Marshalls.raw_to_base64(cells.compress(FileAccess.COMPRESSION_DEFLATE))}
+
+## Returns an empty array when the stored grid is damaged or has the wrong size.
+static func decode_grid(stored: Variant, g: Dictionary, max_value: int) -> PackedByteArray:
+	var size := grid_size(g)
+	if not stored is Dictionary or not integer(stored.get("cell")) or int(stored.cell) != CELL or not stored.get("data") is String:
+		return PackedByteArray()
+	var packed := Marshalls.base64_to_raw(stored.data)
+	if packed.is_empty():
+		return PackedByteArray()
+	var cells := packed.decompress(size.x * size.y, FileAccess.COMPRESSION_DEFLATE)
+	if cells.size() != size.x * size.y:
+		return PackedByteArray()
+	var known := 0
+	for value in max_value + 1:
+		known += cells.count(value)
+	return cells if known == cells.size() else PackedByteArray()
+
+## Brings a validated older map up to the painted-grid format in place.
+static func upgrade(data: Dictionary) -> void:
+	data["version"] = 2
+	for key in ["decals", "cliffs", "fences"]:
+		if not data.has(key):
+			data[key] = []
+	if not data.has("terrain"):
+		data["terrain"] = encode_grid(filled_grid(data.ground, Terrain.GRASS))
+	if not data.has("blocks"):
+		data["blocks"] = encode_grid(filled_grid(data.ground, Block.NONE))
+	if not data.collisions.is_empty():
+		var size := grid_size(data.ground)
+		var cells := decode_grid(data.blocks, data.ground, Block.MONSTER)
+		for item in data.collisions:
+			var rect := collision_rect(item)
+			var from := Vector2i((rect.position / CELL).round()).clamp(Vector2i.ZERO, size)
+			var to := Vector2i((rect.end / CELL).round()).clamp(Vector2i.ZERO, size)
+			for y in range(from.y, to.y):
+				for x in range(from.x, to.x):
+					cells[y * size.x + x] = Block.ALL
+		data["blocks"] = encode_grid(cells)
+		data["collisions"] = []
+
+static func blank(width: int, height: int, material: int) -> Dictionary:
+	var ground := {"width": width, "height": height, "tileSize": TILE_SIZE, "defaultTile": 0}
+	return {
+		"version": 2,
+		"ground": ground,
+		"playerSpawn": {"x": width * TILE_SIZE / 2.0, "y": height * TILE_SIZE / 2.0},
+		"terrain": encode_grid(filled_grid(ground, material)),
+		"blocks": encode_grid(filled_grid(ground, Block.NONE)),
+		"decals": [], "cliffs": [], "fences": [], "props": [], "spawners": [], "collisions": [],
+	}
 
 static func number(value: Variant) -> bool:
 	return (value is float or value is int) and is_finite(float(value))
@@ -89,6 +160,8 @@ static func validate(value: Variant) -> String:
 				return "項目需要數值 x、y"
 			if key == "props" and not item.get("type") in PROP_TYPES:
 				return "未知道具類型"
+			if key == "props" and not item.get("block", true) is bool:
+				return "props block 須為布林值"
 			if key == "spawners":
 				if item.get("monsterType") != "slime" or not integer(item.get("maxCount")) or item.maxCount < 1 or item.maxCount > 32:
 					return "生怪點需要 slime 與 1–32 的 maxCount"
@@ -135,6 +208,18 @@ static func validate(value: Variant) -> String:
 			var cy := int(item.y)
 			if cx < 0 or cy < 0 or cx >= int(g.width) or cy >= int(g.height):
 				return "cliffs 座標超出地圖範圍"
+	if value.has("fences"):
+		if not value.fences is Array or value.fences.size() > 16384:
+			return "fences 必須是陣列（最多 16384 筆）"
+		for item in value.fences:
+			if not item is Dictionary or not integer(item.get("x")) or not integer(item.get("y")):
+				return "fences 需要整數格點 x、y"
+			if not item.get("dir") in ["h", "v"] or not item.get("block", true) is bool:
+				return "fences dir 須為 h 或 v，block 須為布林值"
+	if value.has("terrain") and decode_grid(value.terrain, g, Terrain.DIRT).is_empty():
+		return "terrain 資料損壞或尺寸不符"
+	if value.has("blocks") and decode_grid(value.blocks, g, Block.MONSTER).is_empty():
+		return "blocks 資料損壞或尺寸不符"
 	return ""
 
 static func serialize(data: Dictionary) -> String:

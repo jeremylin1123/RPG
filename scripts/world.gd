@@ -5,6 +5,19 @@ const PROP = preload("res://scenes/Prop.tscn")
 const SPAWNER = preload("res://scripts/spawner.gd")
 const SHADOW_TEX = preload("res://assets/meadow/shadow_soft.png")
 
+const TERRAIN_SHADER = preload("res://shaders/terrain.gdshader")
+const DIRT_TEX = preload("res://assets/meadow/terrain_dirt.png")
+const NOISE_TEX = preload("res://assets/meadow/terrain_noise.png")
+const FENCE_POST = preload("res://assets/meadow/fence_post.png")
+const FENCE_PICKET = preload("res://assets/meadow/fence_picket.png")
+const FENCE_PICKET_SIDE = preload("res://assets/meadow/fence_picket_side.png")
+const FENCE_RAIL_H = preload("res://assets/meadow/fence_rail_h.png")
+const FENCE_RAIL_V = preload("res://assets/meadow/fence_rail_v.png")
+const MAP_DIR := "res://data/maps/"
+const START_MAP_FILE := "res://data/start_map.json"
+# Physics layer bit for each MAP.Block kind; players mask 1|2, monsters mask 1|4.
+const BLOCK_LAYERS := {MAP.Block.ALL: 1, MAP.Block.PLAYER: 2, MAP.Block.MONSTER: 4}
+
 const GRASS_TEXTURES := [
 	preload("res://assets/meadow/grass_0.png"),
 	preload("res://assets/meadow/grass_1.png"),
@@ -110,22 +123,36 @@ const PROP_CONFIG := {
 }
 
 var map_data: Dictionary = {}
+# Live painted grids, one byte per 16 px cell. map_data holds everything else.
+var terrain := PackedByteArray()
+var blocks := PackedByteArray()
+var map_path := ""
+var prop_nodes := {}
+var terrain_texture: ImageTexture
 var editing := false
 var editor_module: CanvasLayer
 @onready var ground: TileMapLayer = $GroundLayer
 @onready var decals_layer: Node2D = $GroundDecalsLayer
+@onready var terrain_sprite: Sprite2D = $TerrainLayer
 @onready var cliff_layer: TileMapLayer = $CliffLayer
 @onready var shadows_layer: Node2D = $ShadowsLayer
 @onready var entities: Node2D = $EntitiesLayer
+@onready var fences: Node2D = $EntitiesLayer/Fences
+@onready var fence_shadows: Node2D = $FenceShadows
+@onready var camera: Camera2D = $Camera2D
 @onready var player: CharacterBody2D = $EntitiesLayer/Player
 
 func _ready() -> void:
 	build_tileset()
-	var result := MAP.read("res://data/maps/meadow.json")
-	if result.has("error"):
-		push_error(result.error)
+	var material := ShaderMaterial.new()
+	material.shader = TERRAIN_SHADER
+	material.set_shader_parameter("dirt_tex", DIRT_TEX)
+	material.set_shader_parameter("noise_tex", NOISE_TEX)
+	terrain_sprite.material = material
+	var error := load_map(start_map_path())
+	if not error.is_empty():
+		push_error(error)
 		return
-	rebuild(result.data)
 	if editor_allowed():
 		# Dynamic path prevents a production dependency on the excluded module.
 		var path := "res://" + "editor_tools/level_editor.gd"
@@ -134,6 +161,28 @@ func _ready() -> void:
 			editor_module.set_script(load(path))
 			editor_module.world = self
 			add_child(editor_module)
+
+func start_map_path() -> String:
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(START_MAP_FILE)) if FileAccess.file_exists(START_MAP_FILE) else null
+	if parsed is Dictionary and parsed.get("map") is String and FileAccess.file_exists(MAP_DIR + parsed.map + ".json"):
+		return MAP_DIR + parsed.map + ".json"
+	return MAP_DIR + "meadow.json"
+
+## Loads and shows a map; returns an error message, or "" on success.
+func load_map(path: String) -> String:
+	var result := MAP.read(path)
+	if result.has("error"):
+		return result.error
+	map_path = path
+	rebuild(result.data)
+	return ""
+
+## Full map document, with the live grids written back in.
+func export_data() -> Dictionary:
+	var data := map_data.duplicate(true)
+	data["terrain"] = MAP.encode_grid(terrain)
+	data["blocks"] = MAP.encode_grid(blocks)
+	return data
 
 func editor_allowed() -> bool:
 	return (OS.has_feature("editor") or OS.has_feature("level_editor")) and OS.get_environment("ENABLE_LEVEL_EDITOR").to_lower() == "true"
@@ -185,124 +234,264 @@ func _default_grass_variant(x: int, y: int) -> int:
 		return 2
 	return 3
 
-func rebuild(data: Dictionary) -> void:
-	map_data = data.duplicate(true)
-	for node in entities.get_children():
-		if node != player:
-			entities.remove_child(node)
-			node.queue_free()
-	for container in [decals_layer, shadows_layer, $Spawners, $Collisions, $Bounds]:
-		for node in container.get_children():
-			container.remove_child(node)
-			node.queue_free()
+func rebuild(data: Dictionary, keep_player := false) -> void:
+	data = data.duplicate(true)
+	MAP.upgrade(data)
+	terrain = MAP.decode_grid(data.terrain, data.ground, MAP.Terrain.DIRT)
+	blocks = MAP.decode_grid(data.blocks, data.ground, MAP.Block.MONSTER)
+	map_data = data
+	for id in prop_nodes.keys():
+		remove_prop(id)
+	build_ground()
+	build_decals()
+	build_cliffs()
+	for item in map_data.props:
+		add_prop(item)
+	build_fences()
+	build_blocks()
+	build_bounds()
+	if not keep_player:
+		player.position = Vector2(map_data.playerSpawn.x, map_data.playerSpawn.y)
+	build_spawners()
+	set_editing(editing)
+
+func extent() -> Vector2:
+	return Vector2(map_data.ground.width, map_data.ground.height) * MAP.TILE_SIZE
+
+func clear_children(container: Node) -> void:
+	for node in container.get_children():
+		container.remove_child(node)
+		node.queue_free()
+
+func build_ground() -> void:
 	ground.clear()
-	cliff_layer.clear()
-
 	var tile_overrides := {}
-	if data.ground.has("tiles"):
-		for cell in data.ground.tiles:
-			tile_overrides[Vector2i(int(cell.x), int(cell.y))] = int(cell.tile)
-
-	for y in range(int(data.ground.height)):
-		for x in range(int(data.ground.width)):
+	for cell in map_data.ground.get("tiles", []):
+		tile_overrides[Vector2i(int(cell.x), int(cell.y))] = int(cell.tile)
+	for y in range(int(map_data.ground.height)):
+		for x in range(int(map_data.ground.width)):
 			var coord := Vector2i(x, y)
-			var source_id: int = tile_overrides.get(coord, _default_grass_variant(x, y))
-			ground.set_cell(coord, source_id, Vector2i.ZERO)
+			ground.set_cell(coord, tile_overrides.get(coord, _default_grass_variant(x, y)), Vector2i.ZERO)
+	if terrain_sprite.texture == null:
+		var image := Image.create(1, 1, false, Image.FORMAT_RGBA8)
+		image.fill(Color.WHITE)
+		terrain_sprite.texture = ImageTexture.create_from_image(image)
+	terrain_sprite.scale = extent()
+	terrain_sprite.material.set_shader_parameter("map_px", extent())
+	terrain_texture = null
+	refresh_terrain()
 
-	for item in data.get("decals", []):
+## Uploads the painted terrain; cheap enough to call on every brush movement.
+func refresh_terrain() -> void:
+	var size := MAP.grid_size(map_data.ground)
+	var image := Image.create_from_data(size.x, size.y, false, Image.FORMAT_R8, terrain)
+	if terrain_texture == null:
+		terrain_texture = ImageTexture.create_from_image(image)
+		terrain_sprite.material.set_shader_parameter("mask", terrain_texture)
+	else:
+		terrain_texture.update(image)
+
+func build_decals() -> void:
+	clear_children(decals_layer)
+	for item in map_data.decals:
 		var decal := Sprite2D.new()
 		decal.name = str(item.id)
 		decal.texture = DECAL_TEXTURES[item.type]
 		decal.position = Vector2(item.x, item.y)
 		decal.rotation = deg_to_rad(float(item.get("rotation", 0.0)))
-		var sc := float(item.get("scale", 1.0))
-		decal.scale = Vector2(sc, sc)
+		decal.scale = Vector2.ONE * float(item.get("scale", 1.0))
 		decals_layer.add_child(decal)
 
-	for item in data.get("cliffs", []):
-		var source_id := MAP.CLIFF_TYPES.find(item.type)
-		if source_id >= 0:
-			cliff_layer.set_cell(Vector2i(int(item.x), int(item.y)), source_id, Vector2i.ZERO)
+func build_cliffs() -> void:
+	cliff_layer.clear()
+	for item in map_data.cliffs:
+		cliff_layer.set_cell(Vector2i(int(item.x), int(item.y)), MAP.CLIFF_TYPES.find(item.type), Vector2i.ZERO)
 
-	for item in data.props:
-		var prop: StaticBody2D = PROP.instantiate()
-		prop.position = Vector2(item.x, item.y)
-		prop.name = str(item.id)
-		var cfg: Dictionary = PROP_CONFIG[item.type]
-		var tex: Texture2D = cfg.texture
-		var sprite: Sprite2D = prop.get_node("Sprite2D")
-		sprite.texture = tex
-		var anchor_y: float = cfg.anchor_y
-		sprite.offset = Vector2(0.0, -float(tex.get_height()) * (anchor_y - 0.5))
+func add_prop(item: Dictionary) -> void:
+	var prop: StaticBody2D = PROP.instantiate()
+	prop.position = Vector2(item.x, item.y)
+	prop.name = str(item.id)
+	var cfg: Dictionary = PROP_CONFIG[item.type]
+	var tex: Texture2D = cfg.texture
+	var sprite: Sprite2D = prop.get_node("Sprite2D")
+	sprite.texture = tex
+	var anchor_y: float = cfg.anchor_y
+	sprite.offset = Vector2(0.0, -float(tex.get_height()) * (anchor_y - 0.5))
 
-		var collider: CollisionShape2D = prop.get_node("CollisionShape2D")
-		var col_kind: String = cfg.collision
-		if col_kind == "none":
-			collider.disabled = true
-			collider.shape = null
-			prop.collision_layer = 0
-			prop.collision_mask = 0
-		elif col_kind == "capsule":
-			var cap := CapsuleShape2D.new()
-			var sz: Vector2 = cfg.size
-			cap.radius = sz.y * 0.5
-			cap.height = sz.x
-			collider.shape = cap
-			collider.rotation = PI * 0.5
-		else:
-			var rect_shape := RectangleShape2D.new()
-			rect_shape.size = cfg.size
-			collider.shape = rect_shape
+	var collider: CollisionShape2D = prop.get_node("CollisionShape2D")
+	if cfg.collision == "none" or not item.get("block", true):
+		collider.disabled = true
+		collider.shape = null
+		prop.collision_layer = 0
+		prop.collision_mask = 0
+	elif cfg.collision == "capsule":
+		var cap := CapsuleShape2D.new()
+		var sz: Vector2 = cfg.size
+		cap.radius = sz.y * 0.5
+		cap.height = sz.x
+		collider.shape = cap
+		collider.rotation = PI * 0.5
+	else:
+		var rect_shape := RectangleShape2D.new()
+		rect_shape.size = cfg.size
+		collider.shape = rect_shape
+	entities.add_child(prop)
 
-		entities.add_child(prop)
+	# Separate soft shadow on ShadowsLayer (does NOT participate in Y-sort!)
+	var shadow := Sprite2D.new()
+	shadow.name = str(item.id) + "_shadow"
+	shadow.texture = SHADOW_TEX
+	shadow.position = Vector2(item.x, item.y) + cfg.shadow_offset
+	shadow.scale = cfg.shadow_scale
+	shadow.modulate = Color(1.0, 1.0, 1.0, cfg.shadow_alpha)
+	shadows_layer.add_child(shadow)
+	prop_nodes[item.id] = [prop, shadow]
 
-		# Separate soft shadow on ShadowsLayer (does NOT participate in Y-sort!)
+func remove_prop(id: String) -> void:
+	for node in prop_nodes.get(id, []):
+		node.get_parent().remove_child(node)
+		node.queue_free()
+	prop_nodes.erase(id)
+
+## Fence edges join 64 px grid points. Every touched point gets one post, so ends,
+## corners and crossings always come out right without choosing a piece.
+func build_fences() -> void:
+	clear_children(fences)
+	clear_children(fence_shadows)
+	var body := fresh_body("FenceBody")
+	var step := float(MAP.FENCE_STEP)
+	var posts := {}
+	for item in map_data.fences:
+		var node := Vector2i(int(item.x), int(item.y))
+		var at := Vector2(node) * step
+		var along: bool = item.dir == "h"
+		posts[node] = true
+		posts[node + (Vector2i.RIGHT if along else Vector2i.DOWN)] = true
 		var shadow := Sprite2D.new()
-		shadow.name = str(item.id) + "_shadow"
 		shadow.texture = SHADOW_TEX
-		shadow.position = Vector2(item.x, item.y) + cfg.shadow_offset
-		shadow.scale = cfg.shadow_scale
-		shadow.modulate = Color(1.0, 1.0, 1.0, cfg.shadow_alpha)
-		shadows_layer.add_child(shadow)
+		shadow.modulate.a = 0.6
+		if along:
+			fence_sprite(FENCE_RAIL_H, at + Vector2(step * 0.5, -0.5), 15.5)
+			fence_sprite(FENCE_PICKET, at + Vector2(step * 0.5, 0.0))
+			shadow.position = at + Vector2(step * 0.5 + 4.0, 2.0)
+			shadow.scale = Vector2(0.72, 0.30)
+		else:
+			fence_sprite(FENCE_RAIL_V, at + Vector2(0.0, -0.5), -40.5)
+			fence_sprite(FENCE_PICKET_SIDE, at + Vector2(0.0, step / 3.0))
+			fence_sprite(FENCE_PICKET_SIDE, at + Vector2(0.0, step * 2.0 / 3.0))
+			shadow.position = at + Vector2(6.0, step * 0.5)
+			shadow.scale = Vector2(0.30, 1.35)
+		fence_shadows.add_child(shadow)
+		if item.get("block", true):
+			add_rect(body, fence_rect(item))
+	for node in posts:
+		fence_sprite(FENCE_POST, Vector2(node) * step)
 
-	for item in data.collisions:
-		var rect := MAP.collision_rect(item)
-		add_block(rect)
+## Places a sprite whose bottom edge sits `raise` pixels above its sort position.
+func fence_sprite(texture: Texture2D, at: Vector2, raise := -4.0) -> void:
+	var sprite := Sprite2D.new()
+	sprite.texture = texture
+	sprite.position = at
+	sprite.offset.y = -texture.get_height() * 0.5 - raise
+	fences.add_child(sprite)
 
-	# Invisible map perimeter, separate from authored collision count.
-	var extent := Vector2(data.ground.width, data.ground.height) * 128.0
-	$Camera2D.limit_left = 0
-	$Camera2D.limit_top = 0
-	$Camera2D.limit_right = int(extent.x)
-	$Camera2D.limit_bottom = int(extent.y)
-	for rect in [Rect2(-32, -32, extent.x + 64, 32), Rect2(-32, extent.y, extent.x + 64, 32), Rect2(-32, 0, 32, extent.y), Rect2(extent.x, 0, 32, extent.y)]:
-		add_block(rect, $Bounds)
+static func fence_rect(item: Dictionary) -> Rect2:
+	var at := Vector2(item.x, item.y) * MAP.FENCE_STEP
+	return Rect2(at - Vector2(10, 10), Vector2(84, 20) if item.dir == "h" else Vector2(20, 84))
 
-	player.position = Vector2(data.playerSpawn.x, data.playerSpawn.y)
-	for item in data.spawners:
-		var spawner := Node2D.new()
-		spawner.set_script(SPAWNER)
-		$Spawners.add_child(spawner)
-		spawner.configure(item, entities)
-	set_editing(editing)
+## Painted blocking, one body per audience (everyone / player / monsters).
+func build_blocks() -> void:
+	for kind in BLOCK_LAYERS:
+		var body := fresh_body("Block%d" % kind, BLOCK_LAYERS[kind])
+		for rect in block_rects(kind):
+			add_rect(body, Rect2(Vector2(rect.position) * MAP.CELL, Vector2(rect.size) * MAP.CELL))
 
-func _process(_delta: float) -> void:
-	$Camera2D.position = player.position
+## Covers the painted cells of one kind with merged row runs.
+func block_rects(kind: int) -> Array[Rect2i]:
+	var done: Array[Rect2i] = []
+	if not blocks.has(kind):
+		return done
+	var size := MAP.grid_size(map_data.ground)
+	var open := {}
+	for y in size.y:
+		var row := blocks.slice(y * size.x, (y + 1) * size.x)
+		var next := {}
+		var x := row.find(kind)
+		while x >= 0:
+			var end := x
+			while end < size.x and row[end] == kind:
+				end += 1
+			var key := Vector2i(x, end)
+			var rect: Rect2i = open.get(key, Rect2i(x, y, end - x, 0))
+			rect.size.y += 1
+			next[key] = rect
+			open.erase(key)
+			x = row.find(kind, end) if end < size.x else -1
+		done.append_array(open.values())
+		open = next
+	done.append_array(open.values())
+	return done
 
-func add_block(rect: Rect2, container: Node = null) -> void:
-	if container == null:
-		container = $Collisions
+func fresh_body(body_name: String, layer := 1) -> StaticBody2D:
+	var old := $Collisions.get_node_or_null(body_name)
+	if old:
+		$Collisions.remove_child(old)
+		old.queue_free()
 	var body := StaticBody2D.new()
-	body.position = rect.get_center()
+	body.name = body_name
+	body.collision_layer = layer
+	body.collision_mask = 0
+	$Collisions.add_child(body)
+	return body
+
+func add_rect(body: StaticBody2D, rect: Rect2) -> void:
 	var collider := CollisionShape2D.new()
 	var shape := RectangleShape2D.new()
 	shape.size = rect.size
 	collider.shape = shape
+	collider.position = rect.get_center()
 	body.add_child(collider)
-	container.add_child(body)
+
+func build_bounds() -> void:
+	clear_children($Bounds)
+	var size := extent()
+	for rect in [Rect2(-32, -32, size.x + 64, 32), Rect2(-32, size.y, size.x + 64, 32), Rect2(-32, 0, 32, size.y), Rect2(size.x, 0, 32, size.y)]:
+		var body := StaticBody2D.new()
+		add_rect(body, rect)
+		$Bounds.add_child(body)
+
+func apply_camera_limits() -> void:
+	var size := extent()
+	camera.limit_left = -1000000 if editing else 0
+	camera.limit_top = -1000000 if editing else 0
+	camera.limit_right = 1000000 if editing else int(size.x)
+	camera.limit_bottom = 1000000 if editing else int(size.y)
+
+func build_spawners() -> void:
+	for spawner in $Spawners.get_children():
+		for monster in spawner.monsters:
+			if is_instance_valid(monster) and monster.get_parent():
+				monster.get_parent().remove_child(monster)
+				monster.queue_free()
+	clear_children($Spawners)
+	for item in map_data.spawners:
+		var spawner := Node2D.new()
+		spawner.set_script(SPAWNER)
+		$Spawners.add_child(spawner)
+		spawner.configure(item, entities)
+		spawner.frozen = editing
+
+func _process(_delta: float) -> void:
+	if not editing:
+		camera.position = player.position
 
 func set_editing(active: bool) -> void:
 	editing = active
 	player.controls_enabled = not active
 	for node in $Spawners.get_children():
 		node.frozen = active
+	$HUD.visible = not active
+	if not active:
+		camera.zoom = Vector2.ONE
+		camera.position = player.position
+	apply_camera_limits()

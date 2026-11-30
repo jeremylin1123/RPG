@@ -33,11 +33,29 @@ python tools/build_slime_attack_preview.py C:/Users/User/rpg-stage/slime-attack-
 
 ## Development Editor
 
-必須同時滿足 `(OS.has_feature("editor") OR OS.has_feature("level_editor")) AND ENABLE_LEVEL_EDITOR=true`。標準編輯器執行檔有 editor feature；自訂開發匯出需另建 preset，加 level_editor 並包含 editor_tools。正式 Windows Release 無該 tag，排除 `editor_tools/*`、測試與文件，沒有 editor autoload 或靜態相依。World 僅於 gate 後動態載入。PCK 隔離測試證實工具不存在、即使 env=true，F1 仍無作用；此設計不防止使用者替換整個遊戲程式。
+雙擊 **`map-editor.bat`** 直接開啟（首次會先匯入素材）。從遊戲開啟則需設定 `ENABLE_LEVEL_EDITOR=true` 後按 F1。規劃與後續的傳送門設計見 `docs/map-editor-plan.md`。
 
-「地圖工作台 / DEV」提供「放置樹木／柵欄／岩石／生怪點」、「繪製碰撞格」、「橡皮擦」、「對齊 128×128 網格」。左鍵放置、右鍵刪除，紅色為碰撞、綠色為巡邏半徑。編輯時停止玩家控制、怪物巡邏與補生倒數。
+| 操作 | 方法 |
+| --- | --- |
+| 畫地形／道路 | 左鍵拖移；右鍵擦掉道路並補回周圍地形；Shift+點擊由上一點畫直線 |
+| 整塊填滿 | Tab 切換「框選填滿」後拖出範圍（地形與阻擋皆可） |
+| 筆刷粗細 | `[`、`]` 或側欄滑桿 |
+| 阻擋 | X 全部、C 擦除；側欄另有只擋人物／只擋怪物。B 切換阻擋畫面，試玩時也有效 |
+| 柵欄、崖壁 | F／K 後拖移，自動接合；右鍵拖移拆除 |
+| 物件 | 點一下放置、拖移連續放置、右鍵刪除；V 選取搬動，Delete 刪除，E 橡皮擦 |
+| 鏡頭 | 滾輪縮放；中鍵或空白鍵+左鍵拖移；WASD／方向鍵；Home 看全圖 |
+| 試玩 | F1 從角色目前位置；P 從滑鼠位置 |
+| 檔案 | Ctrl+S 儲存、Ctrl+Z 復原、Ctrl+Y 重做（60 步） |
 
-「匯出 JSON（檔案＋剪貼簿）」選定檔名並成功寫檔後才複製；取消不變更。「載入 JSON」先驗證，失敗保留場景並顯示錯誤。編輯會重建世界，重設玩家位置與怪物；目前沒有 undo/redo。新增生怪點固定 2 隻／5 秒／200 px，可在 JSON 修改。
+道路與草皮不會擋路。樹、石、灌木、柵欄放置時自帶腳底阻擋，可用「自帶阻擋」或選取後的核取方塊關閉。刪除物件時，底下若是空白會依周圍地形補上。地圖存於 `data/maps/`，覆寫前的版本備份至 `user://map_backups/`（Windows：`%APPDATA%/Godot/app_userdata/Meadow 2.5D RPG/map_backups`）。「設為起始地圖」寫入 `data/start_map.json`。
+
+必須同時滿足 `(OS.has_feature("editor") OR OS.has_feature("level_editor")) AND ENABLE_LEVEL_EDITOR=true`。標準編輯器執行檔有 editor feature；自訂開發匯出需另建 preset，加 level_editor 並包含 editor_tools。正式 Windows Release 無該 tag，排除 `editor_tools/*`、測試與文件。World 僅於 gate 後動態載入；PCK 隔離測試證實工具不存在、即使 env=true，F1 仍無作用。此設計不防止使用者替換整個遊戲程式。
+
+重新產生道路質感與柵欄零件：`python tools/build_terrain_assets.py`（只讀取 `assets/meadow` 既有素材）。以指令產生隨機地圖：
+
+```powershell
+& $godot --headless --path . --script res://tools/generate_meadow.gd -- <名稱> <寬> <高> <種子>
+```
 
 ## Structure
 
@@ -46,10 +64,11 @@ project.godot
 export_presets.cfg
 scenes/          World.tscn  Player.tscn  Monster.tscn  Prop.tscn
 scripts/         world.gd  player.gd  monster.gd  spawner.gd  map_data.gd
-assets/          ground/player/slime/tree/fence/rock/shadow.svg
-data/maps/       meadow.json
-editor_tools/    level_editor.gd  overlay.gd
-docs/            map-schema.md  verification.md
+shaders/         terrain.gdshader  hit_flash.gdshader
+assets/          meadow/  slime/  traveler/
+data/            start_map.json  maps/meadow.json  maps/meadow_classic.json
+editor_tools/    level_editor.gd  overlay.gd  map_generator.gd  blocks.gdshader
+docs/            map-schema.md  map-editor-plan.md  verification.md
 tests/           verify.gd  capture.gd  release_probe.gd
 tools/           verify.ps1
 ```
@@ -60,13 +79,16 @@ scripts/world.gd 建圖與 gate；map_data.gd 驗證並序列化；spawner.gd �
 
 ```text
 World (Node2D)
-├─ GroundLayer (TileMapLayer; 128×128)
+├─ GroundLayer (TileMapLayer; 128×128 grass)
+├─ TerrainLayer (Sprite2D; dirt/empty blended by shader from the painted grid)
+├─ GroundDecalsLayer, CliffLayer, ShadowsLayer, FenceShadows
 ├─ EntitiesLayer (Node2D; y_sort_enabled=true)
 │  ├─ Player (CharacterBody2D)
+│  ├─ Fences (Node2D; y-sorted posts, boards and rails)
 │  ├─ Prop* (StaticBody2D; runtime)
 │  └─ Monster* (CharacterBody2D; runtime)
 ├─ Spawners (runtime controllers)
-├─ Collisions (authored static bodies)
+├─ Collisions (FenceBody; Block1 everyone / Block2 player / Block3 monsters)
 ├─ Bounds (4 generated perimeter bodies)
 ├─ Camera2D
 ├─ HUD (CanvasLayer → Title, Hint)
@@ -89,13 +111,14 @@ $env:ENABLE_LEVEL_EDITOR = 'true'
 & $godot --headless --path . --export-release 'Windows Release' C:/Users/User/rpg-stage/RPG.exe
 ```
 
-測試涵蓋實際建圖數量、JSON round trip、錯誤資料、移動與減速、八方向動畫、怪物移除及倒數補生、重建邊界、編輯器放置／刪除／檔案載入匯出。`verify_slime_attack.gd` 另驗證八色攻擊資源、八方向命中與擊退、閃避、牆壁阻擋、無敵時間、收勢冷卻及編輯器中止。失敗退出碼 1。capture.gd 正常圖形模式啟動 World，注入 F1，等待渲染後輸出 `C:/Users/User/rpg-stage/meadow-editor.png`，不錄影。詳細紀錄與正式隔離指令見 `docs/verification.md`。
+測試涵蓋實際建圖數量、JSON round trip、錯誤資料、移動與減速、八方向動畫、怪物移除及倒數補生、重建邊界、三種阻擋對象、舊地圖升級，以及編輯器的空白地圖、框選、道路、補地、柵欄、崖壁、阻擋、選取、改大小、復原與存檔。`tests/capture_editor.gd` 以真實滑鼠鍵盤事件操作編輯器並截圖。`verify_slime_attack.gd` 另驗證八色攻擊資源、八方向命中與擊退、閃避、牆壁阻擋、無敵時間、收勢冷卻及編輯器中止。失敗退出碼 1。capture.gd 正常圖形模式啟動 World，注入 F1，等待渲染後輸出 `C:/Users/User/rpg-stage/meadow-editor.png`，不錄影。詳細紀錄與正式隔離指令見 `docs/verification.md`。
 
 ## Limits and Next Steps
 
 - 已有史萊姆撲撞與玩家受擊反應；尚無血量、玩家戰鬥輸入或遊戲進度存檔，怪物提供 defeat() 擴充點。
 - 隨機巡邏＋物理滑動，尚無尋路，複雜障礙可能暫時卡住。圓邊界採簡單位置校正。
-- 尚無 undo/redo、拖曳、未儲存離開提示、生怪參數表單。
-- 驗證結構與數值，尚不檢查出生點是否落在阻擋區；設計者應保留走道。
-- 單一地面 tile，尚無逐格材質／區塊串流；角色動作為 Blender 預渲染圖集，見 `assets/traveler/` 與 `tools/build_traveler_atlas.py`；attack 影格已備妥，尚未接戰鬥輸入。
+- 大地圖（128×128、約 3000 物件）看全圖時約 30 fps；一般縮放與遊戲中不受影響。
+- 傳送門尚未實作，設計見 `docs/map-editor-plan.md`。
+- 存檔時提醒出生點被擋與地面未填滿，但不檢查整條路線是否走得通。
+- 地形目前只有草皮與泥土路，尚無區塊串流；角色動作為 Blender 預渲染圖集，見 `assets/traveler/` 與 `tools/build_traveler_atlas.py`；attack 影格已備妥，尚未接戰鬥輸入。
 - UI 技能搜尋結果偏行銷頁及手機回饋，不適用本工具，採一般原則：清楚標籤、對比、48 px 按鈕與狀態回饋。
